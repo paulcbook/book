@@ -17,7 +17,7 @@ h1{font:700 2rem/1.15 Literata,Georgia,serif;margin:0 0 20px}
 .sum small{display:block;color:var(--mute);margin-top:6px}
 .s{border:0;padding:0;margin:0 0 16px}
 .s>label{display:block;font-weight:600;margin-bottom:5px}
-.s[disabled]{opacity:.6}
+.s[disabled]{opacity:.5}
 input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
 input:disabled,select:disabled{background:#e9ebef}
 input:focus,select:focus,button:focus-visible{outline:3px solid #9fd3d3;outline-offset:1px}
@@ -36,7 +36,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #9fd3d3;outline-
 .qty output{min-width:2ch;text-align:center;font-weight:700;font-size:1.2rem}
 button{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:12px 20px;cursor:pointer}
 button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
-.nav{display:flex;gap:10px}.nav button{flex:1}
+.nav button{width:100%}#back{margin:0 0 10px;padding:8px 22px}button:disabled{opacity:.45;cursor:not-allowed}
 .box{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0;word-break:break-all}
 .box b{display:block;font-size:.85rem;color:var(--mute)}
 .box button{padding:5px 10px;margin-left:8px;font-size:.85rem}
@@ -56,7 +56,7 @@ button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
 </div>
 
 <form id="f" novalidate autocomplete="on">
-  <fieldset class="s"><label for="name">Full name</label><input id="name" required maxlength="100" autocomplete="name"></fieldset>
+  <button type="button" class="alt" id="back" disabled>BACK</button>
   <fieldset class="s"><label for="country">Country</label><select id="country" required autocomplete="country"></select></fieldset>
   <fieldset class="s"><label for="street">Address</label>
     <div class="pair" id="pair">
@@ -66,17 +66,17 @@ button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
     <div class="pair2"><input id="zip" required maxlength="12" placeholder="Postal code" aria-label="Postal code" autocomplete="postal-code"><input id="city" required maxlength="80" placeholder="City" aria-label="City" autocomplete="address-level2"></div>
     <input id="region" maxlength="60" style="margin-top:10px" aria-label="State or region" hidden>
   </fieldset>
+  <fieldset class="s"><label for="name">Full name</label><input id="name" required maxlength="100" autocomplete="name"></fieldset>
   <fieldset class="s"><label for="phone">Phone number</label>
     <div class="ph"><span id="dial">+</span><input id="phone" type="tel" required pattern="[0-9 ]{6,14}" maxlength="14" inputmode="numeric" placeholder="Without the country code" autocomplete="off"></div>
   </fieldset>
   <fieldset class="s"><label for="el">Email</label>
-    <div class="em"><input id="el" required pattern="[A-Za-z0-9._%+\-]+" placeholder="name" aria-label="Email name" autocomplete="off"><span>@</span><input id="ed" list="dom" required pattern="[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}" placeholder="gmail.com" aria-label="Email domain" autocomplete="off"></div>
-    <datalist id="dom"><option value="gmail.com"><option value="outlook.com"><option value="hotmail.com"><option value="icloud.com"><option value="yahoo.com"></datalist>
+    <div class="em"><input id="el" required pattern="[A-Za-z0-9._%+\-]+" placeholder="name" aria-label="Email name" autocomplete="off"><span>@</span><input id="ed" required pattern="[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}" placeholder="gmail.com" aria-label="Email domain" autocomplete="off"></div>
   </fieldset>
   <fieldset class="s"><label for="qn">Number of books</label>
     <div class="qty"><button type="button" class="alt" id="qm" aria-label="One less">−</button><output id="qn">1</output><button type="button" class="alt" id="qp" aria-label="One more">+</button></div>
   </fieldset>
-  <div class="nav"><button type="button" class="alt" id="back" hidden>BACK</button><button type="submit" id="next">Next</button></div>
+  <div class="nav"><button type="submit" id="next">Next</button></div>
 </form>
 
 <section id="pay" hidden>
@@ -86,7 +86,6 @@ button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
   <div class="box"><b>Amount (BTC)</b><span id="btc"></span><button class="alt" type="button" data-c="btc">Copy</button></div>
   <div class="box"><b>Bitcoin address</b><span id="addr"></span><button class="alt" type="button" data-c="addr">Copy</button></div>
   <p class="note" id="status"></p>
-  <button type="button" class="alt" id="pback">BACK</button>
 </section>
 </main>
 
@@ -124,9 +123,11 @@ function prices() {
 
 function render() {
   F.forEach((fs, i) => { fs.hidden = i > cur; fs.disabled = i < cur; });
-  $('back').hidden = cur === 0;
+  F[Math.max(cur - 1, 0)].before($('back'));
+  $('back').disabled = cur === 0;
+  $('next').hidden = cur > 5;
   $('next').textContent = cur === 5 ? 'Continue to payment' : 'Next';
-  $('f').hidden = cur > 5; $('pay').hidden = cur < 6;
+  $('pay').hidden = cur < 6;
   const p = prices();
   $('lb').textContent = 'Book (incl. VAT) × ' + qty;
   $('vb').textContent = money(qty * p.book, p.cu);
@@ -151,7 +152,7 @@ $('qp').onclick = () => { qty = Math.min(10, qty + 1); render(); };
 $('f').addEventListener('submit', e => {
   e.preventDefault();
   for (const el of F[cur].querySelectorAll('input,select')) if (!el.hidden && !el.checkValidity()) { el.reportValidity(); return; }
-  if (cur === 1) {
+  if (cur === 0) {
     const code = $('country').value;
     if (committed && committed !== code) ['street', 'num', 'zip', 'city', 'region', 'phone'].forEach(id => $(id).value = '');
     committed = code;
@@ -159,8 +160,7 @@ $('f').addEventListener('submit', e => {
   cur++; render();
   if (cur === 6) startPay();
 });
-$('back').onclick = () => { cur--; render(); };
-$('pback').onclick = () => { stopPay(); cur = 5; render(); };
+$('back').onclick = () => { if (cur === 0) return; if (cur === 6) stopPay(); cur--; render(); };
 
 // Address suggestions (free Photon service, filtered to the chosen country)
 let st;
