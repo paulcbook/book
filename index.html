@@ -132,10 +132,18 @@ const CONFIG = {
   btcAddress: 'YOUR_BITCOIN_ADDRESS',
   sheetUrl: 'YOUR_APPS_SCRIPT_URL'
 };
-// ---- Gallery: replace with your own image files, e.g. ['photos/1.jpg','photos/2.jpg',...] ----
+// ---- Gallery: temporary placeholder images. Replace with your own files, e.g. ['photos/1.jpg','photos/2.jpg',...] ----
 // The first image is the one shown by default. The rest appear under "More images".
-const placeholder = n => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#dfe4ea"/><text x="200" y="158" font-family="sans-serif" font-size="26" fill="#5b6270" text-anchor="middle">Image ' + n + '</text></svg>');
-const GALLERY = [placeholder(1), placeholder(2), placeholder(3), placeholder(4)];
+const IMG = 'https://lokator100.store/cdn/shop/files/dear-god-the-parthenon-is-still-broken-yorgos-lanthimos-';
+const GALLERY = [
+  'cover-front.jpg?v=1788896245', 'spine-detail.jpg?v=1788896249', 'open-binding-detail.jpg?v=1788896345',
+  'poem-page-spread.jpg?v=1788896388', 'portrait-spread.jpg?v=1788896256', 'colour-spread.jpg?v=1788896446',
+  'color-spread.jpg?v=1788896262', 'dual-portrait-spread.jpg?v=1788896265', 'gatefold-spread.jpg?v=1788896267',
+  'black-and-white-scene.jpg?v=1788896504', 'color-portrait-spread.jpg?v=1788896272', 'black-and-white-figure-spread.jpg?v=1788896276',
+  'color-interior-spread.jpg?v=1788896279', 'cityscape-gatefold.jpg?v=1788896282', 'standing-figure.jpg?v=1788896284',
+  'seated-portrait.jpg?v=1788896287', 'black-and-white-double-spread.jpg?v=1788896290', 'dual-portrait.jpg?v=1788896293',
+  'window-seat-spread.jpg?v=1788896295', 'black-and-white-portrait-detail.jpg?v=1788896298', 'back-cover.jpg?v=1788896577'
+].map(s => IMG + s + '&width=1000');
 // ---------------------------------------------------
 const C = [['AT','Austria',43],['BE','Belgium',32],['BG','Bulgaria',359],['HR','Croatia',385],['CY','Cyprus',357],['CZ','Czechia',420],['DK','Denmark',45],['EE','Estonia',372],['FI','Finland',358],['FR','France',33],['DE','Germany',49],['GR','Greece',30],['HU','Hungary',36],['IE','Ireland',353],['IT','Italy',39],['JP','Japan',81],['LV','Latvia',371],['LT','Lithuania',370],['LU','Luxembourg',352],['MT','Malta',356],['NL','Netherlands',31],['PL','Poland',48],['PT','Portugal',351],['RO','Romania',40],['SK','Slovakia',421],['SI','Slovenia',386],['ES','Spain',34],['SE','Sweden',46],['GB','United Kingdom',44],['US','United States',1]];
 const NUMBER_FIRST = ['US','GB','IE','FR'];
