@@ -1,37 +1,159 @@
-// Google Apps Script: paste into Extensions > Apps Script of your Google Sheet.
-const HEADERS = ['Order ID', 'Time', 'Status', 'Name', 'Email', 'Address', 'Postal code', 'City', 'Country',
-                 'Total EUR', 'BTC amount', 'BTC address', 'Transaction ID'];
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order the book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f8;--ink:#1b1f2a;--mute:#5b6270;--line:#d9dde4;--accent:#0f5c5c;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:40px 20px 64px}
+h1{font:700 2.2rem/1.15 Literata,Georgia,serif;margin:0 0 6px}
+.by{color:var(--mute);margin:0 0 28px}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:28px}
+.sum div{display:flex;justify-content:space-between;padding:3px 0}
+.sum .t{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;font-weight:700}
+.sum small{display:block;color:var(--mute);margin-top:8px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
+input:focus,button:focus-visible{outline:3px solid #9fd3d3;outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+.hp{position:absolute;left:-9999px}
+button{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:13px 20px;cursor:pointer;margin-top:22px;width:100%}
+button:disabled{opacity:.6;cursor:wait}
+button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent);width:auto;padding:7px 12px;margin:0 0 0 8px;font-size:.9rem}
+.note{color:var(--mute);font-size:.9rem;margin-top:10px}
+#msg{color:#a12626;margin-top:10px;min-height:1.2em}
+#pay{display:none}
+#qr{margin:16px 0;display:inline-block;padding:10px;background:#fff;border:1px solid var(--line);border-radius:6px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:10px 0;word-break:break-all}
+.box b{display:block;font-size:.85rem;color:var(--mute);font-weight:600}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<p class="by" id="author"></p>
 
-// Stops spreadsheet formulas from being injected through form fields.
-const clean = v => {
-  v = String(v == null ? '' : v).slice(0, 150);
-  return /^[=+\-@]/.test(v) ? "'" + v : v;
+<div class="sum">
+  <div><span>Book</span><span id="p-book"></span></div>
+  <div><span>Shipping</span><span id="p-ship"></span></div>
+  <div class="t"><span>Total</span><span id="p-total"></span></div>
+  <small>Printed and shipped from South Korea. Your country may charge import VAT or customs on delivery.</small>
+</div>
+
+<form id="form" autocomplete="on">
+  <h2 style="font:700 1.2rem Literata,Georgia,serif;margin:0">Where should we send it?</h2>
+  <label for="name">Full name</label>
+  <input id="name" name="name" required maxlength="100" autocomplete="name">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required maxlength="120" autocomplete="email">
+  <label for="address">Street and house number</label>
+  <input id="address" name="address" required maxlength="150" autocomplete="street-address">
+  <div class="row">
+    <div><label for="zip">Postal code</label><input id="zip" name="zip" required maxlength="20" autocomplete="postal-code"></div>
+    <div><label for="city">City</label><input id="city" name="city" required maxlength="80" autocomplete="address-level2"></div>
+  </div>
+  <label for="country">Country</label>
+  <input id="country" name="country" required maxlength="60" autocomplete="country-name">
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button id="go" type="submit">Continue to payment</button>
+  <p id="msg" role="alert"></p>
+  <p class="note">We use your details only to ship your order and contact you about it.</p>
+</form>
+
+<section id="pay">
+  <h2 style="font:700 1.2rem Literata,Georgia,serif;margin:0 0 4px">Pay with Bitcoin</h2>
+  <p>Send exactly this amount on the Bitcoin network within 30 minutes. The amount is slightly adjusted so we can recognise your payment. Your book ships once it arrives.</p>
+  <div id="qr"></div>
+  <div class="box"><b>Amount (BTC)</b><span id="btc"></span><button class="alt" data-copy="btc" type="button">Copy</button></div>
+  <div class="box"><b>Bitcoin address</b><span id="addr"></span><button class="alt" data-copy="addr" type="button">Copy</button></div>
+  <div class="box"><b>Order number</b><span id="oid"></span></div>
+  <label for="txid">After paying, paste your transaction ID (optional)</label>
+  <input id="txid" maxlength="100">
+  <button id="paid" type="button">I have paid</button>
+  <p id="done" class="note"></p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ---- Edit these five values ----
+const CONFIG = {
+  title: 'Your Book Title',
+  author: 'Your Name',
+  price: 35,       // EUR, book
+  shipping: 22,    // EUR, shipping
+  btcAddress: 'YOUR_BITCOIN_ADDRESS',   // from your wallet, Bitcoin network
+  sheetUrl: 'YOUR_APPS_SCRIPT_URL'      // see Code.gs
 };
+// --------------------------------
 
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+const $ = id => document.getElementById(id);
+const eur = n => '€' + n.toFixed(2).replace('.', ',');
+const total = CONFIG.price + CONFIG.shipping;
+document.title = CONFIG.title;
+$('title').textContent = CONFIG.title;
+$('author').textContent = 'by ' + CONFIG.author;
+$('p-book').textContent = eur(CONFIG.price);
+$('p-ship').textContent = eur(CONFIG.shipping);
+$('p-total').textContent = eur(total);
+
+let orderId = '';
+const send = body => fetch(CONFIG.sheetUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(body) });
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.website.value) return;
+  const go = $('go'), msg = $('msg');
+  go.disabled = true; msg.textContent = '';
   try {
-    const d = JSON.parse(e.postData.contents);
-    const sh = SpreadsheetApp.getActiveSheet();
-    if (sh.getLastRow() === 0) sh.appendRow(HEADERS);
-
-    if (d.type === 'paid') {
-      const ids = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();
-      for (let i = 1; i < ids.length; i++) {
-        if (ids[i][0] === d.orderId) {
-          sh.getRange(i + 1, 3).setValue('Buyer says paid');
-          sh.getRange(i + 1, 13).setValue(clean(d.txid));
-          break;
-        }
-      }
-    } else if (d.type === 'order') {
-      sh.appendRow([clean(d.orderId), new Date(), 'Awaiting payment', clean(d.name), clean(d.email),
-                    clean(d.address), clean(d.zip), clean(d.city), clean(d.country),
-                    Number(d.total) || 0, clean(d.btc), clean(d.btcAddress), '']);
-    }
-    return ContentService.createTextOutput('ok');
-  } finally {
-    lock.releaseLock();
+    const r = await fetch('https://api.coinbase.com/v2/prices/BTC-EUR/spot');
+    const rate = parseFloat((await r.json()).data.amount);
+    if (!rate) throw new Error('rate');
+    const sats = Math.ceil(total / rate * 1e8) + Math.floor(1 + Math.random() * 300);
+    const btc = (sats / 1e8).toFixed(8);
+    orderId = 'B' + Date.now().toString(36).toUpperCase();
+    const data = Object.fromEntries(new FormData(f));
+    delete data.website;
+    Object.assign(data, { type: 'order', orderId, total, btc, btcAddress: CONFIG.btcAddress, rate });
+    await send(data);
+    const uri = 'bitcoin:' + CONFIG.btcAddress + '?amount=' + btc;
+    $('btc').textContent = btc;
+    $('addr').textContent = CONFIG.btcAddress;
+    $('oid').textContent = orderId;
+    $('qr').innerHTML = '';
+    new QRCode($('qr'), { text: uri, width: 180, height: 180 });
+    f.style.display = 'none';
+    $('pay').style.display = 'block';
+    $('pay').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    msg.textContent = 'Could not start your order. Check your connection and try again.';
+    go.disabled = false;
   }
-}
+});
+
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Select and copy'; }
+  setTimeout(() => b.textContent = 'Copy', 2000);
+}));
+
+$('paid').addEventListener('click', async () => {
+  $('paid').disabled = true;
+  try {
+    await send({ type: 'paid', orderId, txid: $('txid').value.trim() });
+    $('done').textContent = 'Thank you. We will check your payment and email you when your book ships. Order number: ' + orderId;
+  } catch (e) {
+    $('done').textContent = 'Could not send. Please email us your order number ' + orderId + '.';
+    $('paid').disabled = false;
+  }
+});
+</script>
+</body>
+</html>
