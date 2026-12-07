@@ -15,6 +15,8 @@ h1{font:700 2rem/1.15 Literata,Georgia,serif;margin:0 0 20px}
 .sum div{display:flex;justify-content:space-between;padding:2px 0}
 .sum .t{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:700}
 .sum small{display:block;color:var(--mute);margin-top:6px}
+.sum .done{display:block;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:.88rem}
+.done span:first-child{color:var(--mute);flex:none}.done span:last-child{text-align:right;overflow-wrap:anywhere}
 .s{border:0;padding:0;margin:0 0 16px}
 .s>label{display:block;font-weight:600;margin-bottom:5px}
 .s[disabled]{opacity:.5}
@@ -52,6 +54,7 @@ button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
   <div><span id="lb"></span><span id="vb"></span></div>
   <div><span>Shipping</span><span id="vs"></span></div>
   <div class="t"><span>Total</span><span id="vt"></span></div>
+  <div class="done" id="done" hidden></div>
   <small>Printed and shipped from South Korea. Your country may charge import VAT or customs on delivery.</small>
 </div>
 
@@ -122,8 +125,8 @@ function prices() {
 }
 
 function render() {
-  F.forEach((fs, i) => { fs.hidden = i > cur; fs.disabled = i < cur; });
-  F[Math.max(cur - 1, 0)].before($('back'));
+  F.forEach((fs, i) => { fs.hidden = i !== cur; });
+  if (cur < 6) F[cur].before($('back')); else $('pay').prepend($('back'));
   $('back').disabled = cur === 0;
   $('next').hidden = cur > 5;
   $('next').textContent = cur === 5 ? 'Continue to payment' : 'Next';
@@ -134,6 +137,18 @@ function render() {
   $('vs').textContent = money(qty * p.ship, p.cu);
   $('vt').textContent = money(p.total, p.cu);
   $('qn').textContent = qty;
+  const v = [], d = $('done');
+  if (cur > 0) v.push(['Country', $('country').selectedOptions[0].text]);
+  if (cur > 1) {
+    const st = $('street').value.trim(), no = $('num').value.trim();
+    const a = NUMBER_FIRST.includes($('country').value) ? no + ' ' + st : st + ' ' + no;
+    v.push(['Address', [a, $('zip').value.trim() + ' ' + $('city').value.trim(), $('region').value.trim()].filter(x => x.trim()).join(', ')]);
+  }
+  if (cur > 2) v.push(['Name', $('name').value.trim()]);
+  if (cur > 3) v.push(['Phone', $('dial').textContent + ' ' + $('phone').value.trim()]);
+  if (cur > 4) v.push(['Email', $('el').value.trim() + '@' + $('ed').value.trim()]);
+  d.hidden = !v.length; d.innerHTML = '';
+  v.forEach(([k, t]) => { const r = document.createElement('div'); [k, t].forEach(x => { const e = document.createElement('span'); e.textContent = x; r.appendChild(e); }); d.appendChild(r); });
   if (cur < 6) { const el = F[cur].querySelector('input,select'); if (el) el.focus(); }
 }
 
