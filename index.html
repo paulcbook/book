@@ -43,6 +43,8 @@ button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
 .box b{display:block;font-size:.85rem;color:var(--mute)}
 .box button{padding:5px 10px;margin-left:8px;font-size:.85rem}
 #qr{display:inline-block;padding:10px;background:#fff;border:1px solid var(--line);border-radius:6px;margin:8px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.tabs button{background:#fff;color:var(--accent);border:1px solid var(--accent);padding:10px}.tabs button[aria-pressed=true]{background:var(--accent);color:#fff}
+a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:6px;padding:12px;font-weight:700;text-decoration:none;margin:10px 0}
 .note{color:var(--mute);font-size:.9rem}
 @media(max-width:480px){.pair,.pair.nf,.pair2{grid-template-columns:1fr 1fr}}
 </style>
@@ -83,11 +85,15 @@ button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
 </form>
 
 <section id="pay" hidden>
-  <h2 style="font:700 1.2rem Literata,Georgia,serif">Pay with Bitcoin</h2>
-  <p>Send exactly this amount on the Bitcoin network. The amount has a few extra satoshis so we can recognise your payment. This page checks automatically and moves on once it is confirmed.</p>
+  <h2 style="font:700 1.2rem Literata,Georgia,serif">Choose how to pay</h2>
+  <div class="tabs"><button type="button" data-m="card" aria-pressed="true">Visa / Mastercard</button><button type="button" data-m="apple" aria-pressed="false">Apple Pay</button><button type="button" data-m="google" aria-pressed="false">Google Pay</button><button type="button" data-m="btc" aria-pressed="false">Bitcoin</button></div>
   <div id="qr"></div>
-  <div class="box"><b>Amount (BTC)</b><span id="btc"></span><button class="alt" type="button" data-c="btc">Copy</button></div>
-  <div class="box"><b>Bitcoin address</b><span id="addr"></span><button class="alt" type="button" data-c="addr">Copy</button></div>
+  <a class="btn" id="open" target="_blank" rel="noopener">Open payment page</a>
+  <p class="note" id="how"></p>
+  <div id="btcbox" hidden>
+    <div class="box"><b>Amount (BTC)</b><span id="btc"></span><button class="alt" type="button" data-c="btc">Copy</button></div>
+    <div class="box"><b>Bitcoin address</b><span id="addr"></span><button class="alt" type="button" data-c="addr">Copy</button></div>
+  </div>
   <p class="note" id="status"></p>
 </section>
 </main>
@@ -101,12 +107,19 @@ button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 // ---- Edit these two values (prices are in EUR) ----
-const CONFIG = { bookEUR: 35, shipEUR: 22, btcAddress: 'YOUR_BITCOIN_ADDRESS', sheetUrl: 'YOUR_APPS_SCRIPT_URL' };
+const CONFIG = {
+  bookEUR: 35, shipEUR: 22,
+  btcAddress: 'YOUR_BITCOIN_ADDRESS',
+  sheetUrl: 'YOUR_APPS_SCRIPT_URL',
+  // Card / Apple Pay / Google Pay go through Transak. Use the staging host for tests, then 'global.transak.com'.
+  onramp: { apiKey: 'YOUR_TRANSAK_API_KEY', host: 'global-stg.transak.com', markup: 0.08 }  // markup = extra % buyers pay for card fees
+};
 // ---------------------------------------------------
 const C = [['AT','Austria',43],['BE','Belgium',32],['BG','Bulgaria',359],['HR','Croatia',385],['CY','Cyprus',357],['CZ','Czechia',420],['DK','Denmark',45],['EE','Estonia',372],['FI','Finland',358],['FR','France',33],['DE','Germany',49],['GR','Greece',30],['HU','Hungary',36],['IE','Ireland',353],['IT','Italy',39],['JP','Japan',81],['LV','Latvia',371],['LT','Lithuania',370],['LU','Luxembourg',352],['MT','Malta',356],['NL','Netherlands',31],['PL','Poland',48],['PT','Portugal',351],['RO','Romania',40],['SK','Slovakia',421],['SI','Slovenia',386],['ES','Spain',34],['SE','Sweden',46],['GB','United Kingdom',44],['US','United States',1]];
 const NUMBER_FIRST = ['US','GB','IE','FR'];
 const $ = id => document.getElementById(id);
 const F = [...document.querySelectorAll('#f .s')];
+let method = 'card', eurTotal = 0;
 let cur = 0, qty = 1, rates = null, committed = '', orderId, createdAt, sats, timer, busy = false;
 
 $('country').innerHTML = '<option value="">Choose your country</option>' + C.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('');
@@ -221,14 +234,40 @@ async function startPay() {
   sats = Math.ceil(eur / rates.EUR * 1e8) + Math.floor(1 + Math.random() * 300);
   orderId = 'P' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
   createdAt = Date.now();
-  const btc = (sats / 1e8).toFixed(8), p = prices();
-  $('btc').textContent = btc; $('addr').textContent = CONFIG.btcAddress;
-  $('qr').innerHTML = '';
-  new QRCode($('qr'), { text: 'bitcoin:' + CONFIG.btcAddress + '?amount=' + btc, width: 180, height: 180 });
+  eurTotal = eur; const p = prices();
+  showMethod(method);
   $('status').textContent = 'Total ' + money(p.total, p.cu) + '. Waiting for your payment. We check every 20 seconds.';
   check(); timer = setInterval(check, 20000);
 }
 function stopPay() { clearInterval(timer); }
+
+const PM = { card: 'credit_debit_card', apple: 'apple_pay', google: 'google_pay' };
+function showMethod(m) {
+  method = m;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  const btc = m === 'btc', O = CONFIG.onramp;
+  $('btcbox').hidden = !btc; $('open').hidden = btc;
+  let text;
+  if (btc) {
+    const v = (sats / 1e8).toFixed(8);
+    $('btc').textContent = v; $('addr').textContent = CONFIG.btcAddress;
+    text = 'bitcoin:' + CONFIG.btcAddress + '?amount=' + v;
+    $('how').textContent = 'Scan with a Bitcoin wallet, or send exactly this amount on the Bitcoin network. The few extra satoshis let us recognise your payment.';
+  } else {
+    const fiat = Math.ceil(eurTotal * (1 + O.markup));
+    const q = new URLSearchParams({ apiKey: O.apiKey, referrerDomain: location.hostname, productsAvailed: 'BUY', cryptoCurrencyCode: 'BTC',
+      walletAddress: CONFIG.btcAddress, disableWalletAddressForm: 'true', fiatCurrency: 'EUR', fiatAmount: fiat,
+      paymentMethod: PM[m], partnerOrderId: orderId, email: data().email });
+    text = 'https://' + O.host + '/?' + q;
+    $('open').href = text;
+    $('how').textContent = 'Scan with your phone camera or press the button. You pay €' + fiat + ' (includes about ' + Math.round(O.markup * 100) +
+      '% for card and network fees). The payment page buys the Bitcoin for us and may ask you to verify your identity.' +
+      (m === 'apple' ? ' Apple Pay works in Safari on Apple devices.' : m === 'google' ? ' Google Pay depends on your device and region.' : '');
+  }
+  $('qr').innerHTML = '';
+  new QRCode($('qr'), { text, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showMethod(b.dataset.m));
 
 async function check() {
   if (busy) return;
@@ -236,7 +275,7 @@ async function check() {
   busy = true;
   const p = prices(), d = data();
   try {
-    const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...d, orderId, createdAt, sats, qty, currency: p.cu, shownTotal: p.total }) });
+    const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...d, orderId, createdAt, sats, qty, currency: p.cu, shownTotal: p.total, method: method === 'btc' ? 'btc' : 'card' }) });
     const j = await r.json();
     if (j.paid) { stopPay(); $('app').hidden = true; $('thanks').hidden = false; $('te').textContent = d.email; $('to').textContent = orderId; }
     else if (j.pending) $('status').textContent = 'Payment seen. Waiting for the network to confirm it…';
