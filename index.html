@@ -3,157 +3,237 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Order the book</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<title>PAUL C BOOK</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f5f6f8;--ink:#1b1f2a;--mute:#5b6270;--line:#d9dde4;--accent:#0f5c5c;--card:#fff}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:640px;margin:0 auto;padding:40px 20px 64px}
-h1{font:700 2.2rem/1.15 Literata,Georgia,serif;margin:0 0 6px}
-.by{color:var(--mute);margin:0 0 28px}
-.sum{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:28px}
-.sum div{display:flex;justify-content:space-between;padding:3px 0}
-.sum .t{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;font-weight:700}
-.sum small{display:block;color:var(--mute);margin-top:8px}
-label{display:block;font-weight:600;margin:14px 0 4px}
-input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
-input:focus,button:focus-visible{outline:3px solid #9fd3d3;outline-offset:1px}
-.row{display:grid;grid-template-columns:1fr 2fr;gap:12px}
-.hp{position:absolute;left:-9999px}
-button{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:13px 20px;cursor:pointer;margin-top:22px;width:100%}
-button:disabled{opacity:.6;cursor:wait}
-button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent);width:auto;padding:7px 12px;margin:0 0 0 8px;font-size:.9rem}
-.note{color:var(--mute);font-size:.9rem;margin-top:10px}
-#msg{color:#a12626;margin-top:10px;min-height:1.2em}
-#pay{display:none}
-#qr{margin:16px 0;display:inline-block;padding:10px;background:#fff;border:1px solid var(--line);border-radius:6px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:10px 0;word-break:break-all}
-.box b{display:block;font-size:.85rem;color:var(--mute);font-weight:600}
-@media(max-width:480px){.row{grid-template-columns:1fr}}
+:root{--bg:#f5f6f8;--ink:#1b1f2a;--mute:#5b6270;--line:#d9dde4;--accent:#0f5c5c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:36px 20px 60px}
+h1{font:700 2rem/1.15 Literata,Georgia,serif;margin:0 0 20px}
+.sum{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:24px}
+.sum div{display:flex;justify-content:space-between;padding:2px 0}
+.sum .t{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:700}
+.sum small{display:block;color:var(--mute);margin-top:6px}
+.s{border:0;padding:0;margin:0 0 16px}
+.s>label{display:block;font-weight:600;margin-bottom:5px}
+.s[disabled]{opacity:.6}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
+input:disabled,select:disabled{background:#e9ebef}
+input:focus,select:focus,button:focus-visible{outline:3px solid #9fd3d3;outline-offset:1px}
+.pair{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px}
+.pair.nf{grid-template-columns:1fr 2fr}.pair.nf .nw{order:-1}
+.pair2{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.sw{position:relative}
+.sug{position:absolute;z-index:5;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:6px;margin-top:2px}
+.sug button{display:block;width:100%;text-align:left;background:none;color:var(--ink);border:0;padding:9px 12px;font-weight:400;margin:0;border-radius:0}
+.sug button:hover{background:#eef6f6}
+.ph,.em{display:flex;gap:8px;align-items:center}
+.ph span{padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:#e9ebef;min-width:58px;text-align:center}
+.em span{font-weight:700}
+.qty{display:flex;align-items:center;gap:14px}
+.qty button{width:44px;margin:0;padding:9px}
+.qty output{min-width:2ch;text-align:center;font-weight:700;font-size:1.2rem}
+button{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:12px 20px;cursor:pointer}
+button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.nav{display:flex;gap:10px}.nav button{flex:1}
+.box{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0;word-break:break-all}
+.box b{display:block;font-size:.85rem;color:var(--mute)}
+.box button{padding:5px 10px;margin-left:8px;font-size:.85rem}
+#qr{display:inline-block;padding:10px;background:#fff;border:1px solid var(--line);border-radius:6px;margin:8px 0}
+.note{color:var(--mute);font-size:.9rem}
+@media(max-width:480px){.pair,.pair.nf,.pair2{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-<main>
-<h1 id="title"></h1>
-<p class="by" id="author"></p>
-
-<div class="sum">
-  <div><span>Book</span><span id="p-book"></span></div>
-  <div><span>Shipping</span><span id="p-ship"></span></div>
-  <div class="t"><span>Total</span><span id="p-total"></span></div>
+<main id="app">
+<h1>PAUL C BOOK</h1>
+<div class="sum" aria-live="polite">
+  <div><span id="lb"></span><span id="vb"></span></div>
+  <div><span>Shipping</span><span id="vs"></span></div>
+  <div class="t"><span>Total</span><span id="vt"></span></div>
   <small>Printed and shipped from South Korea. Your country may charge import VAT or customs on delivery.</small>
 </div>
 
-<form id="form" autocomplete="on">
-  <h2 style="font:700 1.2rem Literata,Georgia,serif;margin:0">Where should we send it?</h2>
-  <label for="name">Full name</label>
-  <input id="name" name="name" required maxlength="100" autocomplete="name">
-  <label for="email">Email</label>
-  <input id="email" name="email" type="email" required maxlength="120" autocomplete="email">
-  <label for="address">Street and house number</label>
-  <input id="address" name="address" required maxlength="150" autocomplete="street-address">
-  <div class="row">
-    <div><label for="zip">Postal code</label><input id="zip" name="zip" required maxlength="20" autocomplete="postal-code"></div>
-    <div><label for="city">City</label><input id="city" name="city" required maxlength="80" autocomplete="address-level2"></div>
-  </div>
-  <label for="country">Country</label>
-  <input id="country" name="country" required maxlength="60" autocomplete="country-name">
-  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-  <button id="go" type="submit">Continue to payment</button>
-  <p id="msg" role="alert"></p>
-  <p class="note">We use your details only to ship your order and contact you about it.</p>
+<form id="f" novalidate autocomplete="on">
+  <fieldset class="s"><label for="name">Full name</label><input id="name" required maxlength="100" autocomplete="name"></fieldset>
+  <fieldset class="s"><label for="country">Country</label><select id="country" required autocomplete="country"></select></fieldset>
+  <fieldset class="s"><label for="street">Address</label>
+    <div class="pair" id="pair">
+      <div class="sw"><input id="street" required maxlength="100" placeholder="Street" aria-label="Street" autocomplete="off"><div class="sug" id="sug" hidden></div></div>
+      <div class="nw"><input id="num" required maxlength="15" placeholder="House no." aria-label="House number" autocomplete="off"></div>
+    </div>
+    <div class="pair2"><input id="zip" required maxlength="12" placeholder="Postal code" aria-label="Postal code" autocomplete="postal-code"><input id="city" required maxlength="80" placeholder="City" aria-label="City" autocomplete="address-level2"></div>
+    <input id="region" maxlength="60" style="margin-top:10px" aria-label="State or region" hidden>
+  </fieldset>
+  <fieldset class="s"><label for="phone">Phone number</label>
+    <div class="ph"><span id="dial">+</span><input id="phone" type="tel" required pattern="[0-9 ]{6,14}" maxlength="14" inputmode="numeric" placeholder="Without the country code" autocomplete="off"></div>
+  </fieldset>
+  <fieldset class="s"><label for="el">Email</label>
+    <div class="em"><input id="el" required pattern="[A-Za-z0-9._%+\-]+" placeholder="name" aria-label="Email name" autocomplete="off"><span>@</span><input id="ed" list="dom" required pattern="[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}" placeholder="gmail.com" aria-label="Email domain" autocomplete="off"></div>
+    <datalist id="dom"><option value="gmail.com"><option value="outlook.com"><option value="hotmail.com"><option value="icloud.com"><option value="yahoo.com"></datalist>
+  </fieldset>
+  <fieldset class="s"><label for="qn">Number of books</label>
+    <div class="qty"><button type="button" class="alt" id="qm" aria-label="One less">−</button><output id="qn">1</output><button type="button" class="alt" id="qp" aria-label="One more">+</button></div>
+  </fieldset>
+  <div class="nav"><button type="button" class="alt" id="back" hidden>BACK</button><button type="submit" id="next">Next</button></div>
 </form>
 
-<section id="pay">
-  <h2 style="font:700 1.2rem Literata,Georgia,serif;margin:0 0 4px">Pay with Bitcoin</h2>
-  <p>Send exactly this amount on the Bitcoin network within 30 minutes. The amount is slightly adjusted so we can recognise your payment. Your book ships once it arrives.</p>
+<section id="pay" hidden>
+  <h2 style="font:700 1.2rem Literata,Georgia,serif">Pay with Bitcoin</h2>
+  <p>Send exactly this amount on the Bitcoin network. The amount has a few extra satoshis so we can recognise your payment. This page checks automatically and moves on once it is confirmed.</p>
   <div id="qr"></div>
-  <div class="box"><b>Amount (BTC)</b><span id="btc"></span><button class="alt" data-copy="btc" type="button">Copy</button></div>
-  <div class="box"><b>Bitcoin address</b><span id="addr"></span><button class="alt" data-copy="addr" type="button">Copy</button></div>
-  <div class="box"><b>Order number</b><span id="oid"></span></div>
-  <label for="txid">After paying, paste your transaction ID (optional)</label>
-  <input id="txid" maxlength="100">
-  <button id="paid" type="button">I have paid</button>
-  <p id="done" class="note"></p>
+  <div class="box"><b>Amount (BTC)</b><span id="btc"></span><button class="alt" type="button" data-c="btc">Copy</button></div>
+  <div class="box"><b>Bitcoin address</b><span id="addr"></span><button class="alt" type="button" data-c="addr">Copy</button></div>
+  <p class="note" id="status"></p>
+  <button type="button" class="alt" id="pback">BACK</button>
 </section>
+</main>
+
+<main id="thanks" hidden>
+  <h1>Thank you for buying the PAUL C BOOK</h1>
+  <p>Your payment is confirmed. A confirmation email is on its way to <b id="te"></b>.</p>
+  <p class="note">Order <span id="to"></span>. Your book is printed and shipped from South Korea.</p>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-// ---- Edit these five values ----
-const CONFIG = {
-  title: 'TRUNC ORGANISM FILLING SPACE',
-  sub-title: 'The Restless Soul of Hip hop - Paul McKasty',
-  price: 35,       // EUR, book
-  shipping: 22,    // EUR, shipping
-  btcAddress: 'YOUR_BITCOIN_ADDRESS',   // from your wallet, Bitcoin network
-  sheetUrl: 'YOUR_APPS_SCRIPT_URL'      // see Code.gs
-};
-// --------------------------------
-
+// ---- Edit these two values (prices are in EUR) ----
+const CONFIG = { bookEUR: 35, shipEUR: 22, btcAddress: 'YOUR_BITCOIN_ADDRESS', sheetUrl: 'YOUR_APPS_SCRIPT_URL' };
+// ---------------------------------------------------
+const C = [['AT','Austria',43],['BE','Belgium',32],['BG','Bulgaria',359],['HR','Croatia',385],['CY','Cyprus',357],['CZ','Czechia',420],['DK','Denmark',45],['EE','Estonia',372],['FI','Finland',358],['FR','France',33],['DE','Germany',49],['GR','Greece',30],['HU','Hungary',36],['IE','Ireland',353],['IT','Italy',39],['JP','Japan',81],['LV','Latvia',371],['LT','Lithuania',370],['LU','Luxembourg',352],['MT','Malta',356],['NL','Netherlands',31],['PL','Poland',48],['PT','Portugal',351],['RO','Romania',40],['SK','Slovakia',421],['SI','Slovenia',386],['ES','Spain',34],['SE','Sweden',46],['GB','United Kingdom',44],['US','United States',1]];
+const NUMBER_FIRST = ['US','GB','IE','FR'];
 const $ = id => document.getElementById(id);
-const eur = n => '€' + n.toFixed(2).replace('.', ',');
-const total = CONFIG.price + CONFIG.shipping;
-document.title = CONFIG.title;
-$('title').textContent = CONFIG.title;
-$('author').textContent = 'by ' + CONFIG.author;
-$('p-book').textContent = eur(CONFIG.price);
-$('p-ship').textContent = eur(CONFIG.shipping);
-$('p-total').textContent = eur(total);
+const F = [...document.querySelectorAll('#f .s')];
+let cur = 0, qty = 1, rates = null, committed = '', orderId, createdAt, sats, timer, busy = false;
 
-let orderId = '';
-const send = body => fetch(CONFIG.sheetUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(body) });
+$('country').innerHTML = '<option value="">Choose your country</option>' + C.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('');
+const info = () => C.find(c => c[0] === $('country').value);
+const money = (n, c) => new Intl.NumberFormat('en', { style: 'currency', currency: c, maximumFractionDigits: c === 'JPY' ? 0 : 2 }).format(n);
+async function loadRates() { rates = (await (await fetch('https://api.coinbase.com/v2/exchange-rates?currency=BTC')).json()).data.rates; }
+loadRates().then(render).catch(() => {});
 
-$('form').addEventListener('submit', async e => {
+function prices() {
+  const want = { US: 'USD', JP: 'JPY', GB: 'GBP' }[$('country').value] || 'EUR';
+  const cu = rates && rates[want] ? want : 'EUR';
+  const k = cu === 'EUR' ? 1 : rates[cu] / rates.EUR;
+  const conv = v => cu === 'EUR' ? v : Math.round(v * k);
+  const book = conv(CONFIG.bookEUR), ship = conv(CONFIG.shipEUR);
+  return { cu, book, ship, total: qty * (book + ship) };
+}
+
+function render() {
+  F.forEach((fs, i) => { fs.hidden = i > cur; fs.disabled = i < cur; });
+  $('back').hidden = cur === 0;
+  $('next').textContent = cur === 5 ? 'Continue to payment' : 'Next';
+  $('f').hidden = cur > 5; $('pay').hidden = cur < 6;
+  const p = prices();
+  $('lb').textContent = 'Book (incl. VAT) × ' + qty;
+  $('vb').textContent = money(qty * p.book, p.cu);
+  $('vs').textContent = money(qty * p.ship, p.cu);
+  $('vt').textContent = money(p.total, p.cu);
+  $('qn').textContent = qty;
+  if (cur < 6) { const el = F[cur].querySelector('input,select'); if (el) el.focus(); }
+}
+
+$('country').onchange = () => {
+  const c = info(), code = c ? c[0] : '';
+  $('dial').textContent = c ? '+' + c[2] : '+';
+  $('pair').classList.toggle('nf', NUMBER_FIRST.includes(code));
+  const reg = code === 'US' || code === 'JP';
+  $('region').hidden = !reg; $('region').required = reg;
+  $('region').placeholder = code === 'JP' ? 'Prefecture' : 'State';
+  render();
+};
+$('qm').onclick = () => { qty = Math.max(1, qty - 1); render(); };
+$('qp').onclick = () => { qty = Math.min(10, qty + 1); render(); };
+
+$('f').addEventListener('submit', e => {
   e.preventDefault();
-  const f = e.target;
-  if (f.website.value) return;
-  const go = $('go'), msg = $('msg');
-  go.disabled = true; msg.textContent = '';
-  try {
-    const r = await fetch('https://api.coinbase.com/v2/prices/BTC-EUR/spot');
-    const rate = parseFloat((await r.json()).data.amount);
-    if (!rate) throw new Error('rate');
-    const sats = Math.ceil(total / rate * 1e8) + Math.floor(1 + Math.random() * 300);
-    const btc = (sats / 1e8).toFixed(8);
-    orderId = 'B' + Date.now().toString(36).toUpperCase();
-    const data = Object.fromEntries(new FormData(f));
-    delete data.website;
-    Object.assign(data, { type: 'order', orderId, total, btc, btcAddress: CONFIG.btcAddress, rate });
-    await send(data);
-    const uri = 'bitcoin:' + CONFIG.btcAddress + '?amount=' + btc;
-    $('btc').textContent = btc;
-    $('addr').textContent = CONFIG.btcAddress;
-    $('oid').textContent = orderId;
-    $('qr').innerHTML = '';
-    new QRCode($('qr'), { text: uri, width: 180, height: 180 });
-    f.style.display = 'none';
-    $('pay').style.display = 'block';
-    $('pay').scrollIntoView({ behavior: 'smooth' });
-  } catch (err) {
-    msg.textContent = 'Could not start your order. Check your connection and try again.';
-    go.disabled = false;
+  for (const el of F[cur].querySelectorAll('input,select')) if (!el.hidden && !el.checkValidity()) { el.reportValidity(); return; }
+  if (cur === 1) {
+    const code = $('country').value;
+    if (committed && committed !== code) ['street', 'num', 'zip', 'city', 'region', 'phone'].forEach(id => $(id).value = '');
+    committed = code;
   }
+  cur++; render();
+  if (cur === 6) startPay();
+});
+$('back').onclick = () => { cur--; render(); };
+$('pback').onclick = () => { stopPay(); cur = 5; render(); };
+
+// Address suggestions (free Photon service, filtered to the chosen country)
+let st;
+$('street').addEventListener('input', () => {
+  clearTimeout(st);
+  const q = $('street').value.trim();
+  if (q.length < 3) { $('sug').hidden = true; return; }
+  st = setTimeout(async () => {
+    try {
+      const code = $('country').value;
+      const r = await fetch('https://photon.komoot.io/api/?limit=10&lang=en&q=' + encodeURIComponent(q + ' ' + info()[1]));
+      const list = (await r.json()).features.map(f => f.properties).filter(p => p.countrycode === code && (p.street || p.name)).slice(0, 5);
+      $('sug').innerHTML = '';
+      list.forEach(p => {
+        const b = document.createElement('button'); b.type = 'button';
+        const street = p.street || p.name, city = p.city || p.town || p.village || p.county || '';
+        b.textContent = [street, p.housenumber, p.postcode, city].filter(Boolean).join(' ');
+        b.onclick = () => {
+          $('street').value = street; $('num').value = p.housenumber || '';
+          $('zip').value = p.postcode || ''; $('city').value = city;
+          if (!$('region').hidden) $('region').value = p.state || '';
+          $('sug').hidden = true; if (!p.housenumber) $('num').focus();
+        };
+        $('sug').appendChild(b);
+      });
+      $('sug').hidden = !list.length;
+    } catch (e) {}
+  }, 350);
+});
+document.addEventListener('click', e => { if (!e.target.closest('.sw')) $('sug').hidden = true; });
+
+const data = () => ({
+  name: $('name').value.trim(), countryCode: $('country').value, country: info()[1],
+  street: $('street').value.trim(), number: $('num').value.trim(), zip: $('zip').value.trim(),
+  city: $('city').value.trim(), region: $('region').value.trim(),
+  phone: '+' + info()[2] + ' ' + $('phone').value.trim(), email: $('el').value.trim() + '@' + $('ed').value.trim()
 });
 
-document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied'; }
-  catch (e) { b.textContent = 'Select and copy'; }
+async function startPay() {
+  $('status').textContent = 'Getting the current Bitcoin price…';
+  try { await loadRates(); } catch (e) { $('status').textContent = 'Could not get the Bitcoin price. Press BACK and try again.'; return; }
+  const eur = qty * (CONFIG.bookEUR + CONFIG.shipEUR);
+  sats = Math.ceil(eur / rates.EUR * 1e8) + Math.floor(1 + Math.random() * 300);
+  orderId = 'P' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+  createdAt = Date.now();
+  const btc = (sats / 1e8).toFixed(8), p = prices();
+  $('btc').textContent = btc; $('addr').textContent = CONFIG.btcAddress;
+  $('qr').innerHTML = '';
+  new QRCode($('qr'), { text: 'bitcoin:' + CONFIG.btcAddress + '?amount=' + btc, width: 180, height: 180 });
+  $('status').textContent = 'Total ' + money(p.total, p.cu) + '. Waiting for your payment. We check every 20 seconds.';
+  check(); timer = setInterval(check, 20000);
+}
+function stopPay() { clearInterval(timer); }
+
+async function check() {
+  if (busy) return;
+  if (Date.now() - createdAt > 90 * 60000) { stopPay(); $('status').textContent = 'This quote has expired. Press BACK to start a new payment. If you already paid, contact us with order ' + orderId + '.'; return; }
+  busy = true;
+  const p = prices(), d = data();
+  try {
+    const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...d, orderId, createdAt, sats, qty, currency: p.cu, shownTotal: p.total }) });
+    const j = await r.json();
+    if (j.paid) { stopPay(); $('app').hidden = true; $('thanks').hidden = false; $('te').textContent = d.email; $('to').textContent = orderId; }
+    else if (j.pending) $('status').textContent = 'Payment seen. Waiting for the network to confirm it…';
+  } catch (e) {}
+  busy = false;
+}
+
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText($(b.dataset.c).textContent); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select and copy'; }
   setTimeout(() => b.textContent = 'Copy', 2000);
-}));
-
-$('paid').addEventListener('click', async () => {
-  $('paid').disabled = true;
-  try {
-    await send({ type: 'paid', orderId, txid: $('txid').value.trim() });
-    $('done').textContent = 'Thank you. We will check your payment and email you when your book ships. Order number: ' + orderId;
-  } catch (e) {
-    $('done').textContent = 'Could not send. Please email us your order number ' + orderId + '.';
-    $('paid').disabled = false;
-  }
 });
+render();
 </script>
 </body>
 </html>
