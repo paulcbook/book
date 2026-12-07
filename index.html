@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRUNC ORGANISM FILLING SPACE – Paul McKasty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f2f2;--ink:#000;--mute:#595959;--line:#8c8c8c;--accent:#000}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{font-size:13px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+main{max-width:560px;margin:0 auto;padding:36px 20px 60px}
+h1{font:700 1.6rem/1.15 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;margin:0 0 4px;overflow-wrap:anywhere}
+::placeholder{font-size:.85em}
+#app h1{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;white-space:nowrap;overflow-wrap:normal;font-size:min(24px,calc((100vw - 40px)/23))}
+.sub{font-size:min(1rem,calc((100vw - 40px)/26));white-space:nowrap;margin:0 0 10px}
+.sum{background:#fff;border:1px solid var(--line);border-radius:0;padding:14px 16px;margin-bottom:24px}
+.sum div{display:flex;justify-content:space-between;padding:2px 0}
+.sum .t{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:700}
+.sum small{display:block;color:var(--mute);margin-top:6px}
+.sum .done{display:block;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:.88rem}
+.done span:first-child{color:var(--mute);flex:none}.done span:last-child{text-align:right;overflow-wrap:anywhere}
+.s{border:0;padding:0;margin:0 0 16px}
+.s>label{display:block;font-weight:600;margin-bottom:5px}
+.s[disabled]{opacity:.5}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:0;font:inherit;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:36px}
+input:disabled,select:disabled{background:#e6e6e6}
+input:focus,select:focus,button:focus-visible{outline:3px solid #000;outline-offset:2px}
+.pair{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px}
+.pair.nf{grid-template-columns:1fr 2fr}.pair.nf .nw{order:-1}
+.pair2{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.sw{position:relative}
+.sug{position:absolute;z-index:5;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:0;margin-top:2px}
+.sug button{display:block;width:100%;text-align:left;background:none;color:var(--ink);border:0;padding:9px 12px;font-weight:400;margin:0;border-radius:0}
+.sug button:hover{background:#e6e6e6}
+.ph,.em{display:flex;gap:8px;align-items:center}
+.ph span{padding:11px 12px;border:1px solid var(--line);border-radius:0;background:#e6e6e6;min-width:58px;text-align:center}
+.em span{font-weight:700}
+.qty{display:flex;align-items:center;gap:14px}
+.qty button{width:44px;margin:0;padding:9px}
+.qty output{min-width:2ch;text-align:center;font-weight:700;font-size:1.2rem}
+button{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:0;padding:12px 20px;cursor:pointer;-webkit-appearance:none;appearance:none}
+button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.nav button{width:100%}#back{margin:0 0 10px;padding:8px 22px;background:#6e6e6e;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+.box{background:#fff;border:1px solid var(--line);border-radius:0;padding:10px 14px;margin:10px 0;word-break:break-all}
+.box b{display:block;font-size:.85rem;color:var(--mute)}
+.box button{padding:5px 10px;margin-left:8px;font-size:.85rem}
+#qr,#eqr{display:inline-block;padding:10px;background:#fff;border:1px solid var(--line);border-radius:0;margin:8px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.tabs button{background:#fff;color:var(--accent);border:1px solid var(--accent);padding:10px}.tabs button[aria-pressed=true]{background:var(--accent);color:#fff}
+details{margin:14px 0}summary{cursor:pointer;font-weight:600}
+a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:0;padding:12px;font-weight:700;text-decoration:none;margin:10px 0}
+.note{color:var(--mute);font-size:.9rem}
+/* Gallery */
+.gal{margin-bottom:24px}
+.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:0;background:#e6e6e6;border:1px solid var(--line)}
+.gal #gmore{display:block;width:100%;margin-top:10px}
+.gal #gall{display:grid;gap:10px;margin-top:10px}
+.gal .gtext{font-size:smaller;margin:10px 0 0}
+.gal .gspec{font-size:smaller;margin:10px 0 0;padding-left:1.6em;list-style:disc}
+.gal .gclose{position:sticky;bottom:12px;z-index:10;margin-top:12px}
+.gal .gclose button{display:block;width:100%;padding:14px 20px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+@media(max-width:480px){html{font-size:15px}.pair,.pair.nf,.pair2{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main id="app">
+<h1>TRUNC ORGANISM FILLING SPACE</h1>
+<p class="sub">The Restless Soul of Hip hop - Paul McKasty</p>
+
+<section class="gal" id="gal" aria-label="Book photos" hidden>
+  <img id="gcover" alt="Book photo 1">
+  <button type="button" id="gmore" aria-expanded="false" aria-controls="gall">More images</button>
+  <div id="gall" hidden></div>
+  <p class="gtext">Dear God, the Parthenon is still broken is Yorgos Lanthimos's first photography monograph — a large-format Void publication made on the set of Poor Things in Budapest, structured around foldouts, a Patti Smith poem, and a darkroom collaboration with Emma Stone.</p>
+  <ul class="gspec">
+    <li>Format: Paperback, Matte cover finish</li>
+    <li>Pages: 280</li>
+    <li>Size: 203 × 254 mm</li>
+    <li>Publisher: 宇宙の四 (four in space)</li>
+  </ul>
+  <div class="gclose" id="gclose" hidden><button type="button" id="gx">Close images ✕</button></div>
+</section>
+
+<div class="sum" aria-live="polite">
+  <div><span id="lb"></span><span id="vb"></span></div>
+  <div><span>Shipping</span><span id="vs"></span></div>
+  <div class="t"><span>Total</span><span id="vt"></span></div>
+  <div class="done" id="done" hidden></div>
+  <small>Printed and shipped from South Korea. Your country may charge import VAT or customs on delivery.</small>
+</div>
+
+<form id="f" novalidate autocomplete="on">
+  <button type="button" id="back" disabled>BACK</button>
+  <fieldset class="s"><label for="country">Country</label><select id="country" required autocomplete="country"></select></fieldset>
+  <fieldset class="s"><label for="street">Address</label>
+    <div class="pair" id="pair">
+      <div class="sw"><input id="street" required maxlength="100" placeholder="Street" aria-label="Street" autocomplete="off"><div class="sug" id="sug" hidden></div></div>
+      <div class="nw"><input id="num" required maxlength="15" placeholder="House no." aria-label="House number" autocomplete="off"></div>
+    </div>
+    <div class="pair2"><input id="zip" required maxlength="12" placeholder="Postal code" aria-label="Postal code" autocomplete="postal-code"><input id="city" required maxlength="80" placeholder="City" aria-label="City" autocomplete="address-level2"></div>
+    <input id="region" maxlength="60" style="margin-top:10px" aria-label="State or region" hidden>
+  </fieldset>
+  <fieldset class="s"><label for="name">Full name</label><input id="name" required maxlength="100" autocomplete="name"></fieldset>
+  <fieldset class="s"><label for="phone">Phone number</label>
+    <div class="ph"><span id="dial">+</span><input id="phone" type="tel" required pattern="[0-9 ]{6,14}" maxlength="14" inputmode="numeric" placeholder="Without the country code" autocomplete="off"></div>
+  </fieldset>
+  <fieldset class="s"><label for="el">Email</label>
+    <div class="em"><input id="el" required pattern="[A-Za-z0-9._%+\-]+" placeholder="name" aria-label="Email name" autocomplete="off"><span>@</span><input id="ed" required pattern="[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}" placeholder="gmail.com" aria-label="Email domain" autocomplete="off"></div>
+  </fieldset>
+  <fieldset class="s"><label for="qn">Number of books</label>
+    <div class="qty"><button type="button" class="alt" id="qm" aria-label="One less">−</button><output id="qn">1</output><button type="button" class="alt" id="qp" aria-label="One more">+</button></div>
+  </fieldset>
+  <div class="nav"><button type="submit" id="next">Next</button></div>
+</form>
+
+<section id="pay" hidden>
+<div id="sepapay" hidden>
+  <h2 style="font:700 1.2rem 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace">Pay by bank transfer</h2>
+  <p>Scan this QR code with your banking app. The amount and the order reference are already filled in. Paying from this phone? Show the bank details instead.</p>
+  <div id="eqr"></div>
+  <button class="alt" type="button" id="showbank" style="display:block;width:100%">Show bank details</button>
+  <div id="bank" hidden>
+    <div class="box"><b>Name</b><span id="bn"></span><button class="alt" type="button" data-c="bn">Copy</button></div>
+    <div class="box"><b>IBAN</b><span id="bi"></span><button class="alt" type="button" data-c="bi">Copy</button></div>
+    <div class="box"><b>Amount (EUR)</b><span id="ba"></span><button class="alt" type="button" data-c="ba">Copy</button></div>
+    <div class="box"><b>Reference (please include it)</b><span id="br"></span><button class="alt" type="button" data-c="br">Copy</button></div>
+  </div>
+  <button type="button" id="paid" style="display:block;width:100%;margin-top:14px">I have paid</button>
+  <p class="note">Transfers in the euro area usually arrive within one working day, often within seconds. We email you as soon as yours arrives.</p>
+</div>
+<div id="btcpay">
+  <h2 style="font:700 1.2rem 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace">Pay with Bitcoin</h2>
+  <p>Scan the QR code with a Bitcoin wallet, or send exactly this amount on the Bitcoin network. The few extra satoshis let us recognise your payment. This page checks automatically and moves on once it is confirmed.</p>
+  <div id="qr"></div>
+  <a class="btn" id="wallet">Open in my Bitcoin wallet</a>
+  <div class="box"><b>Amount (BTC)</b><span id="btc"></span><button class="alt" type="button" data-c="btc">Copy</button></div>
+  <div class="box"><b>Bitcoin address</b><span id="addr"></span><button class="alt" type="button" data-c="addr">Copy</button></div>
+  <details>
+    <summary>No Bitcoin? Pay with Visa, Mastercard or Apple Pay</summary>
+    <p class="note">Use any app or exchange that sells Bitcoin for a card or Apple Pay (check that it works in your country). Buy a little more than the amount above, then send exactly the amount above to our address. If the app asks, choose the option where the network fee is added on top, so the full amount arrives. The app's own fees and identity check are on top of the price, so allow some extra time.</p>
+  </details>
+  <p class="note">Paid, but this page does not move on? Paste your transaction ID:</p>
+  <input id="txid" maxlength="64" aria-label="Transaction ID" autocomplete="off">
+  <button class="alt" id="tx" type="button" style="margin-top:8px">Check my payment</button>
+  <p class="note" id="status"></p>
+</div>
+</section>
+</main>
+
+<main id="thanks" hidden>
+  <h1>Thank you for buying TRUNC ORGANISM FILLING SPACE</h1>
+  <p><span id="t1">Your payment is confirmed. A confirmation email is on its way to </span><b id="te"></b>.</p>
+  <p class="note">Order <span id="to"></span>. Your book is printed and shipped from South Korea.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ---- Edit these values (prices are in EUR) ----
+const CONFIG = {
+  bookEUR: 35, shipEUR: 22,
+  btcAddress: 'YOUR_BITCOIN_ADDRESS',
+  sheetUrl: 'https://script.google.com/macros/s/AKfycbyjD5HVcNUYJmJuJbnCiwSjKdYqHLlqvJokKe4tWS6MmMQlCAw9J9yj3lW3F2uyNILSrw/exec',
+  // Bank details for EU bank transfers, scrambled so they are not readable in the page source.
+  // THIS IS A DUMMY. Make your own code with epc-setup.html and paste it between the quotes.
+  bankEnc: '==QfiADMwADMwADMwAjQH5USwADTOJiOikmIsISZtFmTgkXbtVHRiojIuJye'
+};
+// ---- Gallery: temporary placeholder images. Replace with your own files, e.g. ['photos/1.jpg','photos/2.jpg',...] ----
+// The first image is the one shown by default. The rest appear under "More images".
+const IMG = 'https://lokator100.store/cdn/shop/files/dear-god-the-parthenon-is-still-broken-yorgos-lanthimos-';
+const GALLERY = [
+  'cover-front.jpg?v=1788896245', 'spine-detail.jpg?v=1788896249', 'open-binding-detail.jpg?v=1788896345',
+  'poem-page-spread.jpg?v=1788896388', 'portrait-spread.jpg?v=1788896256', 'colour-spread.jpg?v=1788896446',
+  'color-spread.jpg?v=1788896262', 'dual-portrait-spread.jpg?v=1788896265', 'gatefold-spread.jpg?v=1788896267',
+  'black-and-white-scene.jpg?v=1788896504', 'color-portrait-spread.jpg?v=1788896272', 'black-and-white-figure-spread.jpg?v=1788896276',
+  'color-interior-spread.jpg?v=1788896279', 'cityscape-gatefold.jpg?v=1788896282', 'standing-figure.jpg?v=1788896284',
+  'seated-portrait.jpg?v=1788896287', 'black-and-white-double-spread.jpg?v=1788896290', 'dual-portrait.jpg?v=1788896293',
+  'window-seat-spread.jpg?v=1788896295', 'black-and-white-portrait-detail.jpg?v=1788896298', 'back-cover.jpg?v=1788896577'
+].map(s => IMG + s + '&width=1000');
+// ---------------------------------------------------
+const C = [['AT','Austria',43],['BE','Belgium',32],['BG','Bulgaria',359],['HR','Croatia',385],['CY','Cyprus',357],['CZ','Czechia',420],['DK','Denmark',45],['EE','Estonia',372],['FI','Finland',358],['FR','France',33],['DE','Germany',49],['GR','Greece',30],['HU','Hungary',36],['IE','Ireland',353],['IT','Italy',39],['JP','Japan',81],['LV','Latvia',371],['LT','Lithuania',370],['LU','Luxembourg',352],['MT','Malta',356],['NL','Netherlands',31],['PL','Poland',48],['PT','Portugal',351],['RO','Romania',40],['SK','Slovakia',421],['SI','Slovenia',386],['KR','South Korea',82],['ES','Spain',34],['SE','Sweden',46],['GB','United Kingdom',44],['US','United States',1]];
+const NUMBER_FIRST = ['US','GB','IE','FR','KR'];
+// EU countries pay by bank transfer (EPC QR). Everyone else still pays with Bitcoin for now.
+const EU = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE'];
+const unscramble = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob([...s].reverse().join('')), c => c.charCodeAt(0))));
+let sepa = null;
+const $ = id => document.getElementById(id);
+const F = [...document.querySelectorAll('#f .s')];
+let userTx = '';
+let cur = 0, qty = 1, rates = null, committed = '', orderId, createdAt, sats, timer, busy = false, firstRender = true;
+
+// ---- Gallery logic ----
+(function gallery() {
+  if (!GALLERY.length) return;
+  $('gal').hidden = false;
+  $('gcover').src = GALLERY[0];
+  const rest = GALLERY.slice(1);
+  if (!rest.length) { $('gmore').hidden = true; return; }
+  $('gmore').textContent = 'More images (' + rest.length + ')';
+  rest.forEach((src, i) => {
+    const im = document.createElement('img');
+    im.loading = 'lazy'; im.src = src; im.alt = 'Book photo ' + (i + 2);
+    $('gall').appendChild(im);
+  });
+  const open = () => {
+    $('gall').hidden = false; $('gclose').hidden = false; $('gmore').hidden = true;
+    $('gmore').setAttribute('aria-expanded', 'true');
+  };
+  const close = () => {
+    $('gall').hidden = true; $('gclose').hidden = true; $('gmore').hidden = false;
+    $('gmore').setAttribute('aria-expanded', 'false');
+    $('gal').scrollIntoView({ block: 'start' });
+    $('gmore').focus({ preventScroll: true });
+  };
+  $('gmore').onclick = open;
+  $('gx').onclick = close;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gall').hidden) close(); });
+})();
+
+$('country').innerHTML = '<option value="">Choose your country</option>' + C.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('');
+const info = () => C.find(c => c[0] === $('country').value);
+const money = (n, c) => new Intl.NumberFormat('en', { style: 'currency', currency: c, maximumFractionDigits: c === 'JPY' ? 0 : 2 }).format(n);
+async function loadRates() { rates = (await (await fetch('https://api.coinbase.com/v2/exchange-rates?currency=BTC')).json()).data.rates; }
+loadRates().then(render).catch(() => {});
+
+function prices() {
+  const want = { US: 'USD', JP: 'JPY', GB: 'GBP' }[$('country').value] || 'EUR';
+  const cu = rates && rates[want] ? want : 'EUR';
+  const k = cu === 'EUR' ? 1 : rates[cu] / rates.EUR;
+  const conv = v => cu === 'EUR' ? v : Math.round(v * k);
+  const book = conv(CONFIG.bookEUR), ship = conv(CONFIG.shipEUR);
+  return { cu, book, ship, total: qty * (book + ship) };
+}
+
+function render() {
+  F.forEach((fs, i) => { fs.hidden = i !== cur; });
+  if (cur < 6) F[cur].before($('back')); else $('pay').prepend($('back'));
+  $('back').disabled = cur === 0;
+  $('next').hidden = cur > 5;
+  $('next').textContent = cur === 5 ? 'Continue to payment' : 'Next';
+  $('pay').hidden = cur < 6;
+  const p = prices();
+  $('lb').textContent = 'Book (incl. VAT) × ' + qty;
+  $('vb').textContent = money(qty * p.book, p.cu);
+  $('vs').textContent = money(qty * p.ship, p.cu);
+  $('vt').textContent = money(p.total, p.cu);
+  $('qn').textContent = qty;
+  const v = [], d = $('done');
+  if (cur > 0) v.push(['Country', $('country').selectedOptions[0].text]);
+  if (cur > 1) {
+    const st = $('street').value.trim(), no = $('num').value.trim();
+    const a = NUMBER_FIRST.includes($('country').value) ? no + ' ' + st : st + ' ' + no;
+    v.push(['Address', [a, $('zip').value.trim() + ' ' + $('city').value.trim(), $('region').value.trim()].filter(x => x.trim()).join(', ')]);
+  }
+  if (cur > 2) v.push(['Name', $('name').value.trim()]);
+  if (cur > 3) v.push(['Phone', $('dial').textContent + ' ' + $('phone').value.trim()]);
+  if (cur > 4) v.push(['Email', $('el').value.trim() + '@' + $('ed').value.trim()]);
+  d.hidden = !v.length; d.innerHTML = '';
+  v.forEach(([k, t]) => { const r = document.createElement('div'); [k, t].forEach(x => { const e = document.createElement('span'); e.textContent = x; r.appendChild(e); }); d.appendChild(r); });
+  // Don't steal focus (and scroll past the gallery) on first load or on background re-renders
+  if (cur < 6 && !firstRender && cur !== lastFocused) { const el = F[cur].querySelector('input,select'); if (el) el.focus(); }
+  lastFocused = cur;
+  firstRender = false;
+}
+let lastFocused = -1;
+
+$('country').onchange = () => {
+  const c = info(), code = c ? c[0] : '';
+  $('dial').textContent = c ? '+' + c[2] : '+';
+  $('pair').classList.toggle('nf', NUMBER_FIRST.includes(code));
+  const reg = code === 'US' || code === 'JP';
+  $('region').hidden = !reg; $('region').required = reg;
+  $('region').placeholder = code === 'JP' ? 'Prefecture' : 'State';
+  render();
+};
+$('qm').onclick = () => { qty = Math.max(1, qty - 1); render(); };
+$('qp').onclick = () => { qty = Math.min(10, qty + 1); render(); };
+
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  for (const el of F[cur].querySelectorAll('input,select')) if (!el.hidden && !el.checkValidity()) { el.reportValidity(); return; }
+  if (cur === 0) {
+    const code = $('country').value;
+    if (committed && committed !== code) ['street', 'num', 'zip', 'city', 'region', 'phone'].forEach(id => $(id).value = '');
+    committed = code;
+  }
+  cur++; render();
+  if (cur === 6) startPay();
+});
+$('back').onclick = () => { if (cur === 0) return; if (cur === 6) stopPay(); cur--; render(); };
+
+// Address suggestions (free Photon service, filtered to the chosen country)
+let st;
+$('street').addEventListener('input', () => {
+  clearTimeout(st);
+  const q = $('street').value.trim();
+  if (q.length < 3) { $('sug').hidden = true; return; }
+  st = setTimeout(async () => {
+    try {
+      const code = $('country').value;
+      const r = await fetch('https://photon.komoot.io/api/?limit=10&lang=en&q=' + encodeURIComponent(q + ' ' + info()[1]));
+      const list = (await r.json()).features.map(f => f.properties).filter(p => p.countrycode === code && (p.street || p.name)).slice(0, 5);
+      $('sug').innerHTML = '';
+      list.forEach(p => {
+        const b = document.createElement('button'); b.type = 'button';
+        const street = p.street || p.name, city = p.city || p.town || p.village || p.county || '';
+        b.textContent = [street, p.housenumber, p.postcode, city].filter(Boolean).join(' ');
+        b.onclick = () => {
+          $('street').value = street; $('num').value = p.housenumber || '';
+          $('zip').value = p.postcode || ''; $('city').value = city;
+          if (!$('region').hidden) $('region').value = p.state || '';
+          $('sug').hidden = true; if (!p.housenumber) $('num').focus();
+        };
+        $('sug').appendChild(b);
+      });
+      $('sug').hidden = !list.length;
+    } catch (e) {}
+  }, 350);
+});
+document.addEventListener('click', e => { if (!e.target.closest('.sw')) $('sug').hidden = true; });
+
+const data = () => ({
+  name: $('name').value.trim(), countryCode: $('country').value, country: info()[1],
+  street: $('street').value.trim(), number: $('num').value.trim(), zip: $('zip').value.trim(),
+  city: $('city').value.trim(), region: $('region').value.trim(),
+  phone: '+' + info()[2] + ' ' + $('phone').value.trim(), email: $('el').value.trim() + '@' + $('ed').value.trim()
+});
+
+async function startPay() {
+  if (EU.includes($('country').value)) return startSepa();
+  $('sepapay').hidden = true; $('btcpay').hidden = false;
+  $('status').textContent = 'Getting the current Bitcoin price…';
+  try { await loadRates(); } catch (e) { $('status').textContent = 'Could not get the Bitcoin price. Press BACK and try again.'; return; }
+  const eur = qty * (CONFIG.bookEUR + CONFIG.shipEUR);
+  sats = Math.ceil(eur / rates.EUR * 1e8) + Math.floor(1 + Math.random() * 300);
+  orderId = 'P' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+  createdAt = Date.now();
+  const btc = (sats / 1e8).toFixed(8), p = prices();
+  $('btc').textContent = btc; $('addr').textContent = CONFIG.btcAddress;
+  $('qr').innerHTML = '';
+  const uri = 'bitcoin:' + CONFIG.btcAddress + '?amount=' + btc;
+  $('wallet').href = uri;
+  new QRCode($('qr'), { text: uri, width: 200, height: 200 });
+  $('status').textContent = 'Total ' + money(p.total, p.cu) + '. Waiting for your payment. We check every 20 seconds.';
+  check(); timer = setInterval(check, 20000);
+}
+function stopPay() {
+  clearInterval(timer);
+  $('bank').hidden = true; $('showbank').hidden = false; $('eqr').innerHTML = '';
+  ['bn', 'bi', 'ba', 'br'].forEach(id => { $(id).textContent = ''; });
+  sepa = null;
+}
+
+// EU: EPC QR code (amount + order reference filled in). Bank details are only unscrambled here, never written in the page source.
+function startSepa() {
+  $('btcpay').hidden = true; $('sepapay').hidden = false;
+  const total = qty * (CONFIG.bookEUR + CONFIG.shipEUR);
+  orderId = 'P' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+  createdAt = Date.now();
+  const bank = unscramble(CONFIG.bankEnc), ref = 'Order ' + orderId;
+  sepa = { bank, total, ref };
+  const text = ['BCD', '002', '1', 'SCT', '', bank.n, bank.i, 'EUR' + total.toFixed(2), '', '', ref, ''].join('\n');
+  $('eqr').innerHTML = '';
+  new QRCode($('eqr'), { text, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+  // Record the order (same sheet as before); this payment is confirmed by hand when the transfer arrives
+  fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...data(), orderId, createdAt, sats: 0, qty, currency: 'EUR', shownTotal: total, txid: '', method: 'sepa' }) }).catch(() => {});
+}
+$('showbank').onclick = () => {
+  if (!sepa) return;
+  $('bn').textContent = sepa.bank.n;
+  $('bi').textContent = sepa.bank.i.replace(/(.{4})/g, '$1 ').trim();
+  $('ba').textContent = sepa.total.toFixed(2);
+  $('br').textContent = sepa.ref;
+  $('bank').hidden = false; $('showbank').hidden = true;
+};
+$('paid').onclick = () => {
+  if (!sepa) return;
+  $('app').hidden = true; $('thanks').hidden = false;
+  $('t1').textContent = 'We have your order. Once your bank transfer arrives we will send a confirmation email to ';
+  $('te').textContent = data().email; $('to').textContent = orderId;
+};
+
+
+async function check() {
+  if (busy) return;
+  if (Date.now() - createdAt > 90 * 60000) { stopPay(); $('status').textContent = 'This quote has expired. Press BACK to start a new payment. If you already paid, contact us with order ' + orderId + '.'; return; }
+  busy = true;
+  const p = prices(), d = data();
+  try {
+    const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...d, orderId, createdAt, sats, qty, currency: p.cu, shownTotal: p.total, txid: userTx }) });
+    const j = await r.json();
+    if (j.paid) { stopPay(); $('app').hidden = true; $('thanks').hidden = false; $('te').textContent = d.email; $('to').textContent = orderId; }
+    else if (j.pending) $('status').textContent = 'Payment seen. Waiting for the network to confirm it…';
+    else if (userTx) $('status').textContent = 'We could not match that transaction ID to your order yet. Check the ID and the amount sent.';
+  } catch (e) {}
+  busy = false;
+}
+
+$('tx').onclick = () => { userTx = $('txid').value.trim(); if (!/^[0-9a-fA-F]{64}$/.test(userTx)) { userTx = ''; $('status').textContent = 'A transaction ID has 64 letters and numbers.'; return; } $('status').textContent = 'Checking…'; check(); };
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText($(b.dataset.c).textContent); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select and copy'; }
+  setTimeout(() => b.textContent = 'Copy', 2000);
+});
+render();
+</script>
+</body>
+</html>
