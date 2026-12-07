@@ -49,7 +49,7 @@ button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
 .box{background:#fff;border:1px solid var(--line);border-radius:0;padding:10px 14px;margin:10px 0;word-break:break-all}
 .box b{display:block;font-size:.85rem;color:var(--mute)}
 .box button{padding:5px 10px;margin-left:8px;font-size:.85rem}
-#qr{display:inline-block;padding:10px;background:#fff;border:1px solid var(--line);border-radius:0;margin:8px 0}
+#qr,#eqr{display:inline-block;padding:10px;background:#fff;border:1px solid var(--line);border-radius:0;margin:8px 0}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.tabs button{background:#fff;color:var(--accent);border:1px solid var(--accent);padding:10px}.tabs button[aria-pressed=true]{background:var(--accent);color:#fff}
 details{margin:14px 0}summary{cursor:pointer;font-weight:600}
 a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:0;padding:12px;font-weight:700;text-decoration:none;margin:10px 0}
@@ -118,6 +118,21 @@ a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border
 </form>
 
 <section id="pay" hidden>
+<div id="sepapay" hidden>
+  <h2 style="font:700 1.2rem 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace">Pay by bank transfer</h2>
+  <p>Scan this QR code with your banking app. The amount and the order reference are already filled in. Paying from this phone? Show the bank details instead.</p>
+  <div id="eqr"></div>
+  <button class="alt" type="button" id="showbank" style="display:block;width:100%">Show bank details</button>
+  <div id="bank" hidden>
+    <div class="box"><b>Name</b><span id="bn"></span><button class="alt" type="button" data-c="bn">Copy</button></div>
+    <div class="box"><b>IBAN</b><span id="bi"></span><button class="alt" type="button" data-c="bi">Copy</button></div>
+    <div class="box"><b>Amount (EUR)</b><span id="ba"></span><button class="alt" type="button" data-c="ba">Copy</button></div>
+    <div class="box"><b>Reference (please include it)</b><span id="br"></span><button class="alt" type="button" data-c="br">Copy</button></div>
+  </div>
+  <button type="button" id="paid" style="display:block;width:100%;margin-top:14px">I have paid</button>
+  <p class="note">Transfers in the euro area usually arrive within one working day, often within seconds. We email you as soon as yours arrives.</p>
+</div>
+<div id="btcpay">
   <h2 style="font:700 1.2rem 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace">Pay with Bitcoin</h2>
   <p>Scan the QR code with a Bitcoin wallet, or send exactly this amount on the Bitcoin network. The few extra satoshis let us recognise your payment. This page checks automatically and moves on once it is confirmed.</p>
   <div id="qr"></div>
@@ -132,12 +147,13 @@ a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border
   <input id="txid" maxlength="64" aria-label="Transaction ID" autocomplete="off">
   <button class="alt" id="tx" type="button" style="margin-top:8px">Check my payment</button>
   <p class="note" id="status"></p>
+</div>
 </section>
 </main>
 
 <main id="thanks" hidden>
   <h1>Thank you for buying TRUNC ORGANISM FILLING SPACE</h1>
-  <p>Your payment is confirmed. A confirmation email is on its way to <b id="te"></b>.</p>
+  <p><span id="t1">Your payment is confirmed. A confirmation email is on its way to </span><b id="te"></b>.</p>
   <p class="note">Order <span id="to"></span>. Your book is printed and shipped from South Korea.</p>
 </main>
 
@@ -147,7 +163,10 @@ a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border
 const CONFIG = {
   bookEUR: 35, shipEUR: 22,
   btcAddress: 'YOUR_BITCOIN_ADDRESS',
-  sheetUrl: 'YOUR_APPS_SCRIPT_URL'
+  sheetUrl: 'YOUR_APPS_SCRIPT_URL',
+  // Bank details for EU bank transfers, scrambled so they are not readable in the page source.
+  // THIS IS A DUMMY. Make your own code with epc-setup.html and paste it between the quotes.
+  bankEnc: '==QfiADMwADMwADMwAjQH5USwADTOJiOikmIsISZtFmTgkXbtVHRiojIuJye'
 };
 // ---- Gallery: temporary placeholder images. Replace with your own files, e.g. ['photos/1.jpg','photos/2.jpg',...] ----
 // The first image is the one shown by default. The rest appear under "More images".
@@ -164,6 +183,10 @@ const GALLERY = [
 // ---------------------------------------------------
 const C = [['AT','Austria',43],['BE','Belgium',32],['BG','Bulgaria',359],['HR','Croatia',385],['CY','Cyprus',357],['CZ','Czechia',420],['DK','Denmark',45],['EE','Estonia',372],['FI','Finland',358],['FR','France',33],['DE','Germany',49],['GR','Greece',30],['HU','Hungary',36],['IE','Ireland',353],['IT','Italy',39],['JP','Japan',81],['LV','Latvia',371],['LT','Lithuania',370],['LU','Luxembourg',352],['MT','Malta',356],['NL','Netherlands',31],['PL','Poland',48],['PT','Portugal',351],['RO','Romania',40],['SK','Slovakia',421],['SI','Slovenia',386],['KR','South Korea',82],['ES','Spain',34],['SE','Sweden',46],['GB','United Kingdom',44],['US','United States',1]];
 const NUMBER_FIRST = ['US','GB','IE','FR','KR'];
+// EU countries pay by bank transfer (EPC QR). Everyone else still pays with Bitcoin for now.
+const EU = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE'];
+const unscramble = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob([...s].reverse().join('')), c => c.charCodeAt(0))));
+let sepa = null;
 const $ = id => document.getElementById(id);
 const F = [...document.querySelectorAll('#f .s')];
 let userTx = '';
@@ -307,6 +330,8 @@ const data = () => ({
 });
 
 async function startPay() {
+  if (EU.includes($('country').value)) return startSepa();
+  $('sepapay').hidden = true; $('btcpay').hidden = false;
   $('status').textContent = 'Getting the current Bitcoin price…';
   try { await loadRates(); } catch (e) { $('status').textContent = 'Could not get the Bitcoin price. Press BACK and try again.'; return; }
   const eur = qty * (CONFIG.bookEUR + CONFIG.shipEUR);
@@ -322,7 +347,41 @@ async function startPay() {
   $('status').textContent = 'Total ' + money(p.total, p.cu) + '. Waiting for your payment. We check every 20 seconds.';
   check(); timer = setInterval(check, 20000);
 }
-function stopPay() { clearInterval(timer); }
+function stopPay() {
+  clearInterval(timer);
+  $('bank').hidden = true; $('showbank').hidden = false; $('eqr').innerHTML = '';
+  ['bn', 'bi', 'ba', 'br'].forEach(id => { $(id).textContent = ''; });
+  sepa = null;
+}
+
+// EU: EPC QR code (amount + order reference filled in). Bank details are only unscrambled here, never written in the page source.
+function startSepa() {
+  $('btcpay').hidden = true; $('sepapay').hidden = false;
+  const total = qty * (CONFIG.bookEUR + CONFIG.shipEUR);
+  orderId = 'P' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+  createdAt = Date.now();
+  const bank = unscramble(CONFIG.bankEnc), ref = 'Order ' + orderId;
+  sepa = { bank, total, ref };
+  const text = ['BCD', '002', '1', 'SCT', '', bank.n, bank.i, 'EUR' + total.toFixed(2), '', '', ref, ''].join('\n');
+  $('eqr').innerHTML = '';
+  new QRCode($('eqr'), { text, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+  // Record the order (same sheet as before); this payment is confirmed by hand when the transfer arrives
+  fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...data(), orderId, createdAt, sats: 0, qty, currency: 'EUR', shownTotal: total, txid: '', method: 'sepa' }) }).catch(() => {});
+}
+$('showbank').onclick = () => {
+  if (!sepa) return;
+  $('bn').textContent = sepa.bank.n;
+  $('bi').textContent = sepa.bank.i.replace(/(.{4})/g, '$1 ').trim();
+  $('ba').textContent = sepa.total.toFixed(2);
+  $('br').textContent = sepa.ref;
+  $('bank').hidden = false; $('showbank').hidden = true;
+};
+$('paid').onclick = () => {
+  if (!sepa) return;
+  $('app').hidden = true; $('thanks').hidden = false;
+  $('t1').textContent = 'We have your order. Once your bank transfer arrives we will send a confirmation email to ';
+  $('te').textContent = data().email; $('to').textContent = orderId;
+};
 
 
 async function check() {
