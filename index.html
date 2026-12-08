@@ -85,12 +85,12 @@ a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border
   <div class="gclose" id="gclose" hidden><button type="button" id="gx">Close images ✕</button></div>
 </section>
 
-<div class="sum" aria-live="polite">
-  <div><span id="lb"></span><span id="vb"></span></div>
-  <div><span>Shipping</span><span id="vs"></span></div>
-  <div class="t"><span>Total</span><span id="vt"></span></div>
+<div class="sum" id="sum" aria-live="polite">
+  <div id="r1"><span id="lb"></span><span id="vb"></span></div>
+  <div id="r2"><span>Shipping</span><span id="vs"></span></div>
+  <div class="t" id="r3"><span>Total</span><span id="vt"></span></div>
   <div class="done" id="done" hidden></div>
-  <small>Printed and shipped from South Korea. Your country may charge import VAT or customs on delivery.</small>
+  <small id="vat">Printed and shipped from South Korea. Your country may charge import VAT or customs on delivery.</small>
 </div>
 
 <form id="f" novalidate autocomplete="on">
@@ -241,10 +241,12 @@ function prices() {
 function render() {
   F.forEach((fs, i) => { fs.hidden = i !== cur; });
   if (cur < 6) F[cur].before($('back')); else $('pay').prepend($('back'));
-  $('back').disabled = cur === 0;
+  $('back').disabled = cur === 0; $('back').hidden = cur === 0;
   $('next').hidden = cur > 5;
   $('next').textContent = $('country').value === 'JP' ? 'Click here' : cur === 5 ? 'Continue to payment' : 'Next';
   $('pay').hidden = cur < 6;
+  const jp = $('country').value === 'JP';
+  ['sum'].forEach(id => { $(id).hidden = jp; });
   const p = prices();
   $('lb').textContent = 'Book (incl. VAT) × ' + qty;
   $('vb').textContent = money(qty * p.book, p.cu);
@@ -279,6 +281,18 @@ $('country').onchange = () => {
   $('region').placeholder = code === 'JP' ? 'Prefecture' : 'State';
   render();
 };
+// Detect the visitor's country and preselect it. The dropdown stays usable.
+(async function detect() {
+  let code = '';
+  try {
+    const j = await (await fetch('https://api.country.is/')).json();
+    code = (j.country || '').toUpperCase();
+  } catch (e) {}
+  if (!code) { const m = (navigator.language || '').match(/[-_]([A-Za-z]{2})$/); if (m) code = m[1].toUpperCase(); }
+  if (!C.some(c => c[0] === code) || $('country').value || cur !== 0) return;
+  $('country').value = code;
+  $('country').onchange();
+})();
 $('qm').onclick = () => { qty = Math.max(1, qty - 1); render(); };
 $('qp').onclick = () => { qty = Math.min(10, qty + 1); render(); };
 
