@@ -188,6 +188,7 @@ const NUMBER_FIRST = ['US','GB','IE','FR','KR'];
 // SEPA countries (EU plus Andorra, Iceland, Liechtenstein, Monaco, Norway, San Marino, Switzerland) pay by bank transfer (EPC QR). Everyone else still pays with Bitcoin for now.
 const EU = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','AD','IS','LI','MC','NO','SM','CH'];
 const unscramble = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob([...s].reverse().join('')), c => c.charCodeAt(0))));
+const JP_URL = 'https://its-my-thing.com/';
 let sepa = null;
 const $ = id => document.getElementById(id);
 const F = [...document.querySelectorAll('#f .s')];
@@ -242,7 +243,7 @@ function render() {
   if (cur < 6) F[cur].before($('back')); else $('pay').prepend($('back'));
   $('back').disabled = cur === 0;
   $('next').hidden = cur > 5;
-  $('next').textContent = cur === 5 ? 'Continue to payment' : 'Next';
+  $('next').textContent = $('country').value === 'JP' ? 'Click here' : cur === 5 ? 'Continue to payment' : 'Next';
   $('pay').hidden = cur < 6;
   const p = prices();
   $('lb').textContent = 'Book (incl. VAT) × ' + qty;
@@ -283,6 +284,7 @@ $('qp').onclick = () => { qty = Math.min(10, qty + 1); render(); };
 
 $('f').addEventListener('submit', e => {
   e.preventDefault();
+  if ($('country').value === 'JP') { window.open(JP_URL, '_blank', 'noopener'); return; }
   for (const el of F[cur].querySelectorAll('input,select')) if (!el.hidden && !el.checkValidity()) { el.reportValidity(); return; }
   if (cur === 0) {
     const code = $('country').value;
