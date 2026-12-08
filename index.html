@@ -130,6 +130,7 @@ a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border
     <div class="box"><b>Reference (please include it)</b><span id="br"></span><button class="alt" type="button" data-c="br">Copy</button></div>
   </div>
   <button type="button" id="paid" style="display:block;width:100%;margin-top:14px">I have paid</button>
+  <p class="note" id="sepaerr" style="font-weight:700;color:#000"></p>
   <p class="note">Transfers in the euro area usually arrive within one working day, often within seconds. We email you as soon as yours arrives.</p>
 </div>
 <div id="btcpay">
@@ -163,7 +164,7 @@ a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border
 const CONFIG = {
   bookEUR: 35, shipEUR: 22,
   btcAddress: 'YOUR_BITCOIN_ADDRESS',
-  sheetUrl: 'https://script.google.com/macros/s/AKfycbyjD5HVcNUYJmJuJbnCiwSjKdYqHLlqvJokKe4tWS6MmMQlCAw9J9yj3lW3F2uyNILSrw/exec',
+  sheetUrl: 'YOUR_APPS_SCRIPT_URL',
   // Bank details for EU bank transfers, scrambled so they are not readable in the page source.
   // THIS IS A DUMMY. Make your own code with epc-setup.html and paste it between the quotes.
   bankEnc: '==QfiADMwADMwADMwAjQH5USwADTOJiOikmIsISZtFmTgkXbtVHRiojIuJye'
@@ -181,10 +182,11 @@ const GALLERY = [
   'window-seat-spread.jpg?v=1788896295', 'black-and-white-portrait-detail.jpg?v=1788896298', 'back-cover.jpg?v=1788896577'
 ].map(s => IMG + s + '&width=1000');
 // ---------------------------------------------------
-const C = [['AT','Austria',43],['BE','Belgium',32],['BG','Bulgaria',359],['HR','Croatia',385],['CY','Cyprus',357],['CZ','Czechia',420],['DK','Denmark',45],['EE','Estonia',372],['FI','Finland',358],['FR','France',33],['DE','Germany',49],['GR','Greece',30],['HU','Hungary',36],['IE','Ireland',353],['IT','Italy',39],['JP','Japan',81],['LV','Latvia',371],['LT','Lithuania',370],['LU','Luxembourg',352],['MT','Malta',356],['NL','Netherlands',31],['PL','Poland',48],['PT','Portugal',351],['RO','Romania',40],['SK','Slovakia',421],['SI','Slovenia',386],['KR','South Korea',82],['ES','Spain',34],['SE','Sweden',46],['GB','United Kingdom',44],['US','United States',1]];
+const C = [['AT','Austria',43],['BE','Belgium',32],['BG','Bulgaria',359],['HR','Croatia',385],['CY','Cyprus',357],['CZ','Czechia',420],['DK','Denmark',45],['EE','Estonia',372],['FI','Finland',358],['FR','France',33],['DE','Germany',49],['GR','Greece',30],['HU','Hungary',36],['IE','Ireland',353],['IT','Italy',39],['JP','Japan',81],['LV','Latvia',371],['LT','Lithuania',370],['LU','Luxembourg',352],['MT','Malta',356],['NL','Netherlands',31],['PL','Poland',48],['PT','Portugal',351],['RO','Romania',40],['SK','Slovakia',421],['SI','Slovenia',386],['KR','South Korea',82],['ES','Spain',34],['SE','Sweden',46],['GB','United Kingdom',44],['US','United States',1],['AD','Andorra',376],['IS','Iceland',354],['LI','Liechtenstein',423],['MC','Monaco',377],['NO','Norway',47],['SM','San Marino',378],['CH','Switzerland',41]];
+C.sort((a, b) => a[1].localeCompare(b[1]));
 const NUMBER_FIRST = ['US','GB','IE','FR','KR'];
-// EU countries pay by bank transfer (EPC QR). Everyone else still pays with Bitcoin for now.
-const EU = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE'];
+// SEPA countries (EU plus Andorra, Iceland, Liechtenstein, Monaco, Norway, San Marino, Switzerland) pay by bank transfer (EPC QR). Everyone else still pays with Bitcoin for now.
+const EU = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','AD','IS','LI','MC','NO','SM','CH'];
 const unscramble = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob([...s].reverse().join('')), c => c.charCodeAt(0))));
 let sepa = null;
 const $ = id => document.getElementById(id);
@@ -365,8 +367,6 @@ function startSepa() {
   const text = ['BCD', '002', '1', 'SCT', '', bank.n, bank.i, 'EUR' + total.toFixed(2), '', '', ref, ''].join('\n');
   $('eqr').innerHTML = '';
   new QRCode($('eqr'), { text, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
-  // Record the order (same sheet as before); this payment is confirmed by hand when the transfer arrives
-  fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...data(), orderId, createdAt, sats: 0, qty, currency: 'EUR', shownTotal: total, txid: '', method: 'sepa' }) }).catch(() => {});
 }
 $('showbank').onclick = () => {
   if (!sepa) return;
@@ -376,8 +376,19 @@ $('showbank').onclick = () => {
   $('br').textContent = sepa.ref;
   $('bank').hidden = false; $('showbank').hidden = true;
 };
-$('paid').onclick = () => {
+$('paid').onclick = async () => {
   if (!sepa) return;
+  const b = $('paid'); b.disabled = true; b.textContent = 'Sending…'; $('sepaerr').textContent = '';
+  try {
+    // The order is saved to the sheet now. Only continue if the sheet really answered.
+    const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...data(), orderId, createdAt, sats: 0, qty, currency: 'EUR', shownTotal: sepa.total, txid: '', method: 'sepa', status: 'paid-claimed' }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    await r.json();
+  } catch (e) {
+    b.disabled = false; b.textContent = 'I have paid';
+    $('sepaerr').textContent = 'We could not save your order (' + e.message + '). Please try again, or contact us with reference ' + sepa.ref + '.';
+    return;
+  }
   $('app').hidden = true; $('thanks').hidden = false;
   $('t1').textContent = 'We have your order. Once your bank transfer arrives we will send a confirmation email to ';
   $('te').textContent = data().email; $('to').textContent = orderId;
