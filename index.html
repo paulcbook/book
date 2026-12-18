@@ -120,7 +120,8 @@ a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border
 <section id="pay" hidden>
 <div id="sepapay" hidden>
   <h2 style="font:700 1.2rem 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace">Pay by bank transfer</h2>
-  <p>Scan this QR code with your banking app. The amount and the order reference are already filled in. Paying from this phone? Show the bank details instead.</p>
+  <p>Scan this QR code with your banking app. The amount and your order ID are already filled in. Paying from this phone? Show the bank details instead and type your order ID in the description.</p>
+  <div class="box" style="border:2px solid #000;text-align:center;padding:14px"><b style="color:#000">Your order ID</b><span id="oid" style="display:block;font-size:1.6rem;font-weight:700;letter-spacing:.05em;margin:4px 0"></span><span class="note">Put this in the description / reference of your payment, so we know it is yours.</span></div>
   <div id="eqr"></div>
   <button class="alt" type="button" id="showbank" style="display:block;width:100%">Show bank details</button>
   <div id="bank" hidden>
@@ -376,7 +377,7 @@ async function startPay() {
 function stopPay() {
   clearInterval(timer);
   $('bank').hidden = true; $('showbank').hidden = false; $('eqr').innerHTML = '';
-  ['bn', 'bi', 'ba', 'br'].forEach(id => { $(id).textContent = ''; });
+  ['bn', 'bi', 'ba', 'br', 'oid'].forEach(id => { $(id).textContent = ''; });
   sepa = null;
 }
 
@@ -388,6 +389,7 @@ function startSepa() {
   createdAt = Date.now();
   const bank = unscramble(CONFIG.bankEnc), ref = 'Order ' + orderId;
   sepa = { bank, total, ref };
+  $('oid').textContent = orderId;
   const text = ['BCD', '002', '1', 'SCT', '', bank.n, bank.i, 'EUR' + total.toFixed(2), '', '', ref, ''].join('\n');
   $('eqr').innerHTML = '';
   new QRCode($('eqr'), { text, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
