@@ -85,11 +85,11 @@ html,body{touch-action:pan-x pan-y}
   <img id="gcover" alt="Book photo 1">
   <button type="button" id="gmore" aria-expanded="false" aria-controls="gall">More images</button>
   <div id="gall" hidden></div>
-  <p class="gtext">This monograph dedicated to Paul McKasty, better known as Paul C. a limited-edition publication tracing the Queens producer and engineer who reshaped the golden-age Hip hop at Studio 1212, structured around archival studio ephemera, rare photographs, and firsthand accounts from Mikey D, Super Lover Cee & Casanova Rud, Ultramagnetic MCs, Stezo, Christopher Covelli, Biz Markie, Lindley Farley, Pharoahe Monch, Prince Po, Rakim, Sam Swing, and Large Professor and many more</p>
+  <p class="gtext">Dear God, the Parthenon is still broken is Yorgos Lanthimos's first photography monograph — a large-format Void publication made on the set of Poor Things in Budapest, structured around foldouts, a Patti Smith poem, and a darkroom collaboration with Emma Stone.</p>
   <ul class="gspec">
-    <li>Format: Paperback, UV Gloss cover finish</li>
+    <li>Format: Paperback, Matte cover finish</li>
     <li>Pages: 280</li>
-    <li>Size: 204 × 244 mm</li>
+    <li>Size: 203 × 254 mm</li>
     <li>Publisher: 宇宙の四 (four in space)</li>
   </ul>
   <div class="gclose" id="gclose" hidden><button type="button" id="gx">Close images ✕</button></div>
@@ -129,42 +129,21 @@ html,body{touch-action:pan-x pan-y}
   <fieldset class="s"><label for="qn">Number of books</label>
     <div class="qty"><button type="button" class="alt" id="qm" aria-label="One less">−</button><output id="qn">1</output><button type="button" class="alt" id="qp" aria-label="One more">+</button></div>
   </fieldset>
-  <div class="nav"><button type="submit" id="next">Next</button></div>
+  <div class="nav"><button type="submit" id="next">Next</button><div id="opts" hidden></div></div>
 </form>
 
 <section id="pay" hidden>
-<div id="sepapay" hidden>
-  <h2 style="font:700 1.2rem 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace">Pay by bank transfer</h2>
-  <p>Scan this QR code with your banking app. The amount and your order ID are already filled in. Paying from this phone? Show the bank details instead and type your order ID in the description.</p>
+  <h2 id="mtitle" style="font:700 1.2rem 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace"></h2>
   <div class="box" style="border:2px solid #000;text-align:center;padding:14px"><b style="color:#000">Your order ID</b><span id="oid" style="display:block;font-size:1.6rem;font-weight:700;letter-spacing:.05em;margin:4px 0"></span><span class="note">Put this in the description / reference of your payment, so we know it is yours.</span></div>
-  <div id="eqr"></div>
-  <button class="alt" type="button" id="showbank" style="display:block;width:100%">Show bank details</button>
-  <div id="bank" hidden>
-    <div class="box"><b>Name</b><span id="bn"></span><button class="alt" type="button" data-c="bn">Copy</button></div>
-    <div class="box"><b>IBAN</b><span id="bi"></span><button class="alt" type="button" data-c="bi">Copy</button></div>
-    <div class="box"><b>Amount (EUR)</b><span id="ba"></span><button class="alt" type="button" data-c="ba">Copy</button></div>
-    <div class="box"><b>Reference (please include it)</b><span id="br"></span><button class="alt" type="button" data-c="br">Copy</button></div>
+  <div id="how" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0">
+    <button type="button" id="hqr">Use QR code</button>
+    <button type="button" id="hinfo">Payment info</button>
   </div>
+  <div id="qrview" hidden><p class="note" id="qrnote"></p><div id="mqr" style="display:inline-block;padding:10px;background:#fff;border:1px solid var(--line);margin:8px 0"></div></div>
+  <div id="infoview" hidden></div>
   <button type="button" id="paid" style="display:block;width:100%;margin-top:14px">I have paid</button>
   <p class="note" id="sepaerr" style="font-weight:700;color:#000"></p>
-  <p class="note">Transfers in the euro area usually arrive within one working day, often within seconds. We email you as soon as yours arrives.</p>
-</div>
-<div id="btcpay">
-  <h2 style="font:700 1.2rem 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace">Pay with Bitcoin</h2>
-  <p>Scan the QR code with a Bitcoin wallet, or send exactly this amount on the Bitcoin network. The few extra satoshis let us recognise your payment. This page checks automatically and moves on once it is confirmed.</p>
-  <div id="qr"></div>
-  <a class="btn" id="wallet">Open in my Bitcoin wallet</a>
-  <div class="box"><b>Amount (BTC)</b><span id="btc"></span><button class="alt" type="button" data-c="btc">Copy</button></div>
-  <div class="box"><b>Bitcoin address</b><span id="addr"></span><button class="alt" type="button" data-c="addr">Copy</button></div>
-  <details>
-    <summary>No Bitcoin? Pay with Visa, Mastercard or Apple Pay</summary>
-    <p class="note">Use any app or exchange that sells Bitcoin for a card or Apple Pay (check that it works in your country). Buy a little more than the amount above, then send exactly the amount above to our address. If the app asks, choose the option where the network fee is added on top, so the full amount arrives. The app's own fees and identity check are on top of the price, so allow some extra time.</p>
-  </details>
-  <p class="note">Paid, but this page does not move on? Paste your transaction ID:</p>
-  <input id="txid" maxlength="64" aria-label="Transaction ID" autocomplete="off">
-  <button class="alt" id="tx" type="button" style="margin-top:8px">Check my payment</button>
-  <p class="note" id="status"></p>
-</div>
+  <p class="note" id="paynote"></p>
 </section>
 </main>
 
@@ -196,8 +175,10 @@ const CONFIG = {
   shipEUR: 25,       // shipping for the first book (euros). Countries without a price list pay this per book.
   krwPerEUR: 1700,   // only used if the live rate cannot be loaded (check and update this number)
   soldBooks: 142, totalBooks: 450, // soldBooks = books sold before the sheet; the page adds the books counted in the Google Sheet
-  btcAddress: 'YOUR_BITCOIN_ADDRESS',
-  sheetUrl: 'https://script.google.com/macros/s/AKfycbxjPWvZmJzFun7uIsF1y8Q8SyPy20uxhfgyLohRZLVmFmxYdEfc4Ua6f1XZhRxkPMt2Ag/exec',
+  // Payment options. An option is only shown when it is filled in.
+  wisetag: 'YOUR_WISETAG',                 // your Wisetag, e.g. 'remkov' (no @)
+  cardUrl: 'YOUR_CARD_PAYMENT_LINK',       // Mastercard / Visa checkout link. May contain {amount} {currency} {order}
+  sheetUrl: 'https://script.google.com/macros/s/AKfycby9jZHdwkBuZH2okPYFPsEW9-jb3BciZSMV5ia765Sm0T2PsGUNXNEmFpgMFSFqXLWMcg/exec',
   // Bank details for EU bank transfers, scrambled so they are not readable in the page source.
   // THIS IS A DUMMY. Make your own code with epc-setup.html and paste it between the quotes.
   bankEnc: '==QfiADMwADMwADMwAjQH5USwADTOJiOikmIsISZtFmTgkXbtVHRiojIuJye'
@@ -231,14 +212,12 @@ const GALLERY = [
 const C = [['AT','Austria',43],['BE','Belgium',32],['BG','Bulgaria',359],['HR','Croatia',385],['CY','Cyprus',357],['CZ','Czechia',420],['DK','Denmark',45],['EE','Estonia',372],['FI','Finland',358],['FR','France',33],['DE','Germany',49],['GR','Greece',30],['HU','Hungary',36],['IE','Ireland',353],['IT','Italy',39],['JP','Japan',81],['LV','Latvia',371],['LT','Lithuania',370],['LU','Luxembourg',352],['MT','Malta',356],['NL','Netherlands',31],['PL','Poland',48],['PT','Portugal',351],['RO','Romania',40],['SK','Slovakia',421],['SI','Slovenia',386],['KR','South Korea',82],['ES','Spain',34],['SE','Sweden',46],['GB','United Kingdom',44],['US','United States',1],['AD','Andorra',376],['IS','Iceland',354],['LI','Liechtenstein',423],['MC','Monaco',377],['NO','Norway',47],['SM','San Marino',378],['CH','Switzerland',41]];
 C.sort((a, b) => a[1].localeCompare(b[1]));
 const NUMBER_FIRST = ['US','GB','IE','FR','KR'];
-// SEPA countries (EU plus Andorra, Iceland, Liechtenstein, Monaco, Norway, San Marino, Switzerland) pay by bank transfer (EPC QR). Everyone else still pays with Bitcoin for now.
+// SEPA countries (EU plus Andorra, Iceland, Liechtenstein, Monaco, Norway, San Marino, Switzerland) can pay by IBAN transfer (EPC QR).
 const EU = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','AD','IS','LI','MC','NO','SM','CH'];
 const unscramble = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob([...s].reverse().join('')), c => c.charCodeAt(0))));
 const JP_URL = 'https://its-my-thing.com/';
-let sepa = null;
 const $ = id => document.getElementById(id);
 const F = [...document.querySelectorAll('#f .s')];
-let userTx = '';
 let cur = 0, qty = 1, rates = null, committed = '', orderId, createdAt, sats, timer, busy = false, firstRender = true;
 
 // ---- Sold bar ----
@@ -318,7 +297,9 @@ function render() {
   F.forEach((fs, i) => { fs.hidden = i !== cur; });
   if (cur < 6) F[cur].before($('back')); else $('pay').prepend($('back'));
   $('back').disabled = cur === 0; $('back').hidden = cur === 0;
-  $('next').hidden = cur > 5;
+  $('next').hidden = cur > 4;
+  $('opts').hidden = cur !== 5;
+  if (cur === 5) buildOpts();
   $('next').textContent = $('country').value === 'JP' ? 'Click here' : cur === 5 ? 'Continue to payment' : 'Next';
   $('pay').hidden = cur < 6;
   const jp = $('country').value === 'JP';
@@ -383,8 +364,8 @@ $('f').addEventListener('submit', e => {
     if (committed && committed !== code) ['street', 'num', 'zip', 'city', 'region', 'phone'].forEach(id => $(id).value = '');
     committed = code;
   }
+  if (cur === 5) { if (OPTS.length === 1) choose(OPTS[0].id); return; }
   cur++; render();
-  if (cur === 6) startPay();
 });
 $('back').onclick = () => { if (cur === 0) return; if (cur === 6) stopPay(); cur--; render(); };
 
@@ -429,87 +410,106 @@ const data = () => ({
   phone: '+' + info()[2] + ' ' + $('phone').value.trim(), email: $('el').value.trim() + '@' + $('ed').value.trim()
 });
 
-async function startPay() {
-  if (EU.includes($('country').value)) return startSepa();
-  $('sepapay').hidden = true; $('btcpay').hidden = false;
-  $('status').textContent = 'Getting the current Bitcoin price…';
-  try { await loadRates(); } catch (e) { $('status').textContent = 'Could not get the Bitcoin price. Press BACK and try again.'; return; }
-  const eur = qty * CONFIG.bookEUR + shipEUR($('country').value, qty);
-  sats = Math.ceil(eur / rates.EUR * 1e8) + Math.floor(1 + Math.random() * 300);
-  orderId = makeOrderId();
-  createdAt = Date.now();
-  const btc = (sats / 1e8).toFixed(8), p = prices();
-  $('btc').textContent = btc; $('addr').textContent = CONFIG.btcAddress;
-  $('qr').innerHTML = '';
-  const uri = 'bitcoin:' + CONFIG.btcAddress + '?amount=' + btc;
-  $('wallet').href = uri;
-  new QRCode($('qr'), { text: uri, width: 200, height: 200 });
-  $('status').textContent = 'Total ' + money(p.total, p.cu) + '. Waiting for your payment. We check every 20 seconds.';
-  check(); timer = setInterval(check, 20000);
+// ---- Payment options ----
+const set = v => v && !/^YOUR_/.test(v);
+let OPTS = [], M = null;
+function buildOpts() {
+  const code = $('country').value;
+  OPTS = [];
+  if (set(CONFIG.cardUrl)) OPTS.push({ id: 'card', label: 'Pay with Mastercard / Visa' });
+  if (EU.includes(code)) OPTS.push({ id: 'iban', label: 'Pay by IBAN bank transfer' });
+  if (set(CONFIG.wisetag)) OPTS.push({ id: 'wise', label: 'Pay with Wise (sign up with my Wisetag, low cost and direct)' });
+  const box = $('opts'); box.innerHTML = '';
+  if (!OPTS.length) { box.innerHTML = '<p class="note">Payment is not available for this country yet. Please email paulcbook@gmail.com.</p>'; return; }
+  OPTS.forEach(o => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = o.label;
+    b.style.cssText = 'display:block;width:100%;margin:0 0 10px;text-align:left';
+    b.onclick = () => choose(o.id);
+    box.appendChild(b);
+  });
 }
-function stopPay() {
-  clearInterval(timer);
-  $('bank').hidden = true; $('showbank').hidden = false; $('eqr').innerHTML = '';
-  ['bn', 'bi', 'ba', 'br', 'oid'].forEach(id => { $(id).textContent = ''; });
-  sepa = null;
+function choose(id) {
+  for (const el of F[5].querySelectorAll('input,select')) if (!el.hidden && !el.checkValidity()) { el.reportValidity(); return; }
+  cur = 6; render(); startMethod(id);
 }
 
-// EU: EPC QR code (amount + order reference filled in). Bank details are only unscrambled here, never written in the page source.
-function startSepa() {
-  $('btcpay').hidden = true; $('sepapay').hidden = false;
-  const total = qty * CONFIG.bookEUR + shipEUR($('country').value, qty);
+function startMethod(id) {
+  const code = $('country').value, p = prices();
   orderId = makeOrderId();
   createdAt = Date.now();
-  const bank = unscramble(CONFIG.bankEnc), ref = 'Order ' + orderId;
-  sepa = { bank, total, ref };
+  if (id === 'iban') {
+    // Bank details are only unscrambled here, never written in the page source.
+    const bank = unscramble(CONFIG.bankEnc), total = qty * CONFIG.bookEUR + shipEUR(code, qty), ref = 'Order ' + orderId;
+    M = { method: 'sepa', title: 'Pay by IBAN bank transfer', cu: 'EUR', total,
+      qrText: ['BCD', '002', '1', 'SCT', '', bank.n, bank.i, 'EUR' + total.toFixed(2), '', '', ref, ''].join('\n'),
+      qrNote: 'Scan this QR code with your banking app. The amount and your order ID are already filled in.',
+      rows: [['Name', bank.n], ['IBAN', bank.i.replace(/(.{4})/g, '$1 ').trim()], ['Amount (EUR)', total.toFixed(2)], ['Reference (please include it)', ref]],
+      note: 'Transfers in the euro area usually arrive within one working day, often within seconds. We email you as soon as yours arrives.' };
+  } else if (id === 'wise') {
+    const tag = CONFIG.wisetag.replace(/^@/, '');
+    const url = 'https://wise.com/pay/me/' + encodeURIComponent(tag) + '?amount=' + p.total + '&currency=' + p.cu + '&description=' + encodeURIComponent(orderId);
+    M = { method: 'wise', title: 'Pay with Wise', cu: p.cu, total: p.total, qrText: url,
+      qrNote: 'Scan this QR code with your phone camera. It opens Wise with the amount filled in. No Wise account yet? You can sign up there and pay.',
+      rows: [['Wisetag', '@' + tag], ['Amount (' + p.cu + ')', String(p.total)], ['Message (please include it)', orderId]],
+      link: { url, label: 'Open Wise payment page' },
+      note: 'Paying with Wise is low in cost and goes straight to us. Sign up with a Wise account, then send the amount to the Wisetag above.' };
+  } else {
+    const url = CONFIG.cardUrl.replace('{amount}', p.total).replace('{currency}', p.cu).replace('{order}', encodeURIComponent(orderId));
+    M = { method: 'card', title: 'Pay with Mastercard / Visa', cu: p.cu, total: p.total, qrText: url,
+      qrNote: 'Scan this QR code with your phone camera to open the card payment page.',
+      rows: [['Amount (' + p.cu + ')', String(p.total)], ['Order ID (please include it)', orderId]],
+      link: { url, label: 'Open card payment page' },
+      note: 'Pay with your Mastercard or Visa on the secure payment page. Come back here and press "I have paid" afterwards.' };
+  }
+  $('mtitle').textContent = M.title;
   $('oid').textContent = orderId;
-  const text = ['BCD', '002', '1', 'SCT', '', bank.n, bank.i, 'EUR' + total.toFixed(2), '', '', ref, ''].join('\n');
-  $('eqr').innerHTML = '';
-  new QRCode($('eqr'), { text, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+  $('qrnote').textContent = M.qrNote;
+  $('paynote').textContent = M.note;
+  $('qrview').hidden = true; $('infoview').hidden = true; $('mqr').innerHTML = '';
+  const iv = $('infoview'); iv.innerHTML = '';
+  M.rows.forEach(([k, v]) => {
+    const d = document.createElement('div'); d.className = 'box';
+    const b = document.createElement('b'); b.textContent = k;
+    const sp = document.createElement('span'); sp.textContent = v;
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'alt'; c.textContent = 'Copy';
+    c.onclick = async () => { try { await navigator.clipboard.writeText(v); c.textContent = 'Copied'; } catch (e) { c.textContent = 'Select and copy'; } setTimeout(() => c.textContent = 'Copy', 2000); };
+    d.append(b, sp, c); iv.appendChild(d);
+  });
+  if (M.link) { const a = document.createElement('a'); a.className = 'btn'; a.href = M.link.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = M.link.label; iv.appendChild(a); }
 }
-$('showbank').onclick = () => {
-  if (!sepa) return;
-  $('bn').textContent = sepa.bank.n;
-  $('bi').textContent = sepa.bank.i.replace(/(.{4})/g, '$1 ').trim();
-  $('ba').textContent = sepa.total.toFixed(2);
-  $('br').textContent = sepa.ref;
-  $('bank').hidden = false; $('showbank').hidden = true;
+$('hqr').onclick = () => {
+  if (!M) return;
+  $('infoview').hidden = true; $('qrview').hidden = false;
+  if (!$('mqr').firstChild) {
+    try { new QRCode($('mqr'), { text: M.qrText, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M }); }
+    catch (e) { $('qrview').hidden = true; $('infoview').hidden = false; }
+  }
 };
+$('hinfo').onclick = () => { if (!M) return; $('qrview').hidden = true; $('infoview').hidden = false; };
+function stopPay() {
+  M = null; $('mqr').innerHTML = ''; $('infoview').innerHTML = '';
+  $('qrview').hidden = true; $('infoview').hidden = true;
+  $('paid').disabled = false; $('paid').textContent = 'I have paid'; $('sepaerr').textContent = '';
+}
 $('paid').onclick = async () => {
-  if (!sepa) return;
+  if (!M) return;
   const b = $('paid'); b.disabled = true; b.textContent = 'Sending…'; $('sepaerr').textContent = '';
   try {
     // The order is saved to the sheet now. Only continue if the sheet really answered.
-    const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...data(), orderId, createdAt, sats: 0, qty, currency: 'EUR', shownTotal: sepa.total, txid: '', method: 'sepa', status: 'paid-claimed' }) });
+    const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...data(), orderId, createdAt, sats: 0, qty, currency: M.cu, shownTotal: M.total, txid: '', method: M.method, status: 'paid-claimed' }) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    await r.json();
+    const j = await r.json();
+    if (j && j.ok === false) throw new Error(j.error || 'not saved');
   } catch (e) {
     b.disabled = false; b.textContent = 'I have paid';
-    $('sepaerr').textContent = 'We could not save your order (' + e.message + '). Please try again, or contact us with reference ' + sepa.ref + '.';
+    $('sepaerr').textContent = 'We could not save your order (' + e.message + '). Please try again, or contact us with order ID ' + orderId + '.';
     return;
   }
   $('app').hidden = true; $('thanks').hidden = false;
-  $('t1').textContent = 'We have your order. Once your bank transfer arrives we will send a confirmation email to ';
+  $('t1').textContent = 'We have your order. Once your payment arrives we will send a confirmation email to ';
   $('te').textContent = data().email; $('to').textContent = orderId;
 };
 
-
-async function check() {
-  if (busy) return;
-  if (Date.now() - createdAt > 90 * 60000) { stopPay(); $('status').textContent = 'This quote has expired. Press BACK to start a new payment. If you already paid, contact us with order ' + orderId + '.'; return; }
-  busy = true;
-  const p = prices(), d = data();
-  try {
-    const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...d, orderId, createdAt, sats, qty, currency: p.cu, shownTotal: p.total, txid: userTx }) });
-    const j = await r.json();
-    if (j.paid) { stopPay(); $('app').hidden = true; $('thanks').hidden = false; $('te').textContent = d.email; $('to').textContent = orderId; }
-    else if (j.pending) $('status').textContent = 'Payment seen. Waiting for the network to confirm it…';
-    else if (userTx) $('status').textContent = 'We could not match that transaction ID to your order yet. Check the ID and the amount sent.';
-  } catch (e) {}
-  busy = false;
-}
-
-$('tx').onclick = () => { userTx = $('txid').value.trim(); if (!/^[0-9a-fA-F]{64}$/.test(userTx)) { userTx = ''; $('status').textContent = 'A transaction ID has 64 letters and numbers.'; return; } $('status').textContent = 'Checking…'; check(); };
 document.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
   try { await navigator.clipboard.writeText($(b.dataset.c).textContent); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select and copy'; }
   setTimeout(() => b.textContent = 'Copy', 2000);
