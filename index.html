@@ -85,7 +85,7 @@ html,body{touch-action:pan-x pan-y}
   <img id="gcover" alt="Book photo 1">
   <button type="button" id="gmore" aria-expanded="false" aria-controls="gall">More images</button>
   <div id="gall" hidden></div>
-  <p class="gtext">This monograph dedicated to Paul McKasty, better known as Paul C. is a limited-edition publication tracing the Queens producer and engineer who reshaped the golden-age Hip hop at Studio 1212, structured around archival studio ephemera, rare photographs, and firsthand accounts from Mikey D, Super Lover Cee & Casanova Rud, Ultramagnetic MCs, Stezo, Christopher Covelli, Biz Markie, Lindley Farley, Pharoahe Monch, Prince Po, Rakim, Sam Swing, and Large Professor and many more</p>
+  <p class="gtext">This monograph dedicated to Paul McKasty, better known as Paul C. The limited-edition publication tracing the Queens producer and engineer who reshaped the golden-age Hip hop at Studio 1212, structured around archival studio ephemera, rare photographs, and firsthand accounts from Mikey D, Super Lover Cee & Casanova Rud, Ultramagnetic MCs, Stezo, Christopher Covelli, Biz Markie, Lindley Farley, Pharoahe Monch, Prince Po, Rakim, Sam Swing, and Large Professor and many more</p>
   <ul class="gspec">
     <li>Format: Paperback, UV Spot Glossy Cover finish</li>
     <li>Pages: 280</li>
@@ -178,10 +178,7 @@ const CONFIG = {
   // Payment options. An option is only shown when it is filled in.
   wisetag: 'YOUR_WISETAG',                 // your Wisetag, e.g. 'remkov' (no @)
   cardUrl: 'YOUR_CARD_PAYMENT_LINK',       // Mastercard / Visa checkout link. May contain {amount} {currency} {order}
-  sheetUrl: 'https://script.google.com/macros/s/AKfycbyG8VeUd4uTf6D-ydMBRrzvUOvuEcti4lvfvV8rn2azEJAog6Tga1UcrGCTsXLBsN4SeQ/exec',
-  // Bank details for EU bank transfers, scrambled so they are not readable in the page source.
-  // THIS IS A DUMMY. Make your own code with epc-setup.html and paste it between the quotes.
-  bankEnc: '==QfiADMwADMwADMwAjQH5USwADTOJiOikmIsISZtFmTgkXbtVHRiojIuJye'
+  sheetUrl: 'https://script.google.com/macros/s/AKfycbzk5puUnjKlalhS5sjmaRbkNVs-GDKwETu0rHsYzMRtIisd7V3a5jVCdtGlz1gR_i_p/exec'
 };
 // Region 3 price list (Europe), same steps of 0.5 kg. Korea Post confirms these countries are Region 3: AT BE CH CZ DK FI HU NO PL PT RO SE.
 // The others in the list below are assumed to be Region 3 too (not confirmed yet): check them with the Korea Post price calculator.
@@ -216,7 +213,6 @@ const NUMBER_FIRST = ['US','GB','IE','FR','KR'];
 const EU = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','AD','IS','LI','MC','NO','SM','CH'];
 // Countries outside SEPA that are also offered the IBAN option (they pay by international transfer in EUR)
 const IBAN_EXTRA = ['KR'];
-const unscramble = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob([...s].reverse().join('')), c => c.charCodeAt(0))));
 const JP_URL = 'https://its-my-thing.com/';
 const $ = id => document.getElementById(id);
 const F = [...document.querySelectorAll('#f .s')];
@@ -430,18 +426,31 @@ function buildOpts() {
     box.appendChild(b);
   });
 }
-function choose(id) {
+async function choose(id) {
   for (const el of F[5].querySelectorAll('input,select')) if (!el.hidden && !el.checkValidity()) { el.reportValidity(); return; }
-  cur = 6; render(); startMethod(id);
+  cur = 6; render(); await startMethod(id);
 }
 
-function startMethod(id) {
+// The bank details come from the Google Sheet (kept in 5 separate tabs there), never from this page's source.
+async function getBank() {
+  const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ action: 'bank', ...data() }) });
+  const j = await r.json();
+  if (!j || !j.ok) throw new Error((j && j.error) || 'no answer');
+  return { n: j.n, i: j.i };
+}
+
+async function startMethod(id) {
   const code = $('country').value, p = prices();
   orderId = makeOrderId();
   createdAt = Date.now();
+  M = null;
+  $('mtitle').textContent = 'Loading…'; $('oid').textContent = orderId; $('paynote').textContent = ''; $('sepaerr').textContent = '';
+  $('qrview').hidden = true; $('infoview').hidden = true;
   if (id === 'iban') {
-    // Bank details are only unscrambled here, never written in the page source.
-    const bank = unscramble(CONFIG.bankEnc), total = qty * CONFIG.bookEUR + shipEUR(code, qty), ref = 'Order ' + orderId;
+    let bank;
+    try { bank = await getBank(); }
+    catch (e) { $('mtitle').textContent = 'Pay by IBAN bank transfer'; $('sepaerr').textContent = 'We could not load the bank details (' + e.message + '). Press BACK and try again, or email paulcbook@gmail.com with order ID ' + orderId + '.'; return; }
+    const total = qty * CONFIG.bookEUR + shipEUR(code, qty), ref = 'Order ' + orderId;
     M = { method: 'sepa', title: 'Pay by IBAN bank transfer', cu: 'EUR', total,
       qrText: ['BCD', '002', '1', 'SCT', '', bank.n, bank.i, 'EUR' + total.toFixed(2), '', '', ref, ''].join('\n'),
       qrNote: EU.includes(code) ? 'Scan this QR code with your banking app. The amount and your order ID are already filled in.' : 'Scan this QR code with a banking app that supports SEPA QR codes. If your app cannot scan it, press "Payment info" and type the details in.',
