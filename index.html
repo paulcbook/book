@@ -191,9 +191,9 @@ const CONFIG = {
   shippingFlatEUR: { KR: 7 },   // fixed shipping per order, any number of books
   shipEUR: 25,       // shipping for the first book (euros). Countries without a price list pay this per book.
   krwPerEUR: 1700,   // only used if the live rate cannot be loaded (check and update this number)
-  soldBooks: 142, totalBooks: 450, // update soldBooks by hand as books sell
+  soldBooks: 142, totalBooks: 450, // soldBooks = books sold before the sheet; the page adds the books counted in the Google Sheet
   btcAddress: 'YOUR_BITCOIN_ADDRESS',
-  sheetUrl: 'https://script.google.com/macros/s/AKfycbwyxbJas8jDbcR2_1KxaFPVjb2B_vCOuSGgTuYPxUNAoWTIs34LwqW5b4fmzbiiyW1roA/exec',
+  sheetUrl: 'https://script.google.com/macros/s/AKfycbwunFU4z6pF22LKPb9jhNPuXcWG3-3I3bAHgfrmBrMWDcXMek5OV5mo69v9aLhw6sN4kA/exec',
   // Bank details for EU bank transfers, scrambled so they are not readable in the page source.
   // THIS IS A DUMMY. Make your own code with epc-setup.html and paste it between the quotes.
   bankEnc: '==QfiADMwADMwADMwAjQH5USwADTOJiOikmIsISZtFmTgkXbtVHRiojIuJye'
@@ -238,12 +238,16 @@ let userTx = '';
 let cur = 0, qty = 1, rates = null, committed = '', orderId, createdAt, sats, timer, busy = false, firstRender = true;
 
 // ---- Sold bar ----
-(function sold() {
-  const n = CONFIG.soldBooks, t = CONFIG.totalBooks;
+function showSold(n) {
+  const t = CONFIG.totalBooks;
+  n = Math.min(n, t);
   $('soldtxt').textContent = n + ' sold - ' + (t - n) + ' of ' + t + ' copies left';
-  $('soldfill').style.width = Math.min(100, n / t * 100) + '%';
+  $('soldfill').style.width = (n / t * 100) + '%';
   $('sold').setAttribute('aria-label', n + ' sold, ' + (t - n) + ' of ' + t + ' copies left');
-})();
+}
+showSold(CONFIG.soldBooks);
+// The Google Sheet counts the orders; add them to the starting number.
+fetch(CONFIG.sheetUrl).then(r => r.json()).then(j => { if (j && typeof j.sold === 'number') showSold(CONFIG.soldBooks + j.sold); }).catch(() => {});
 // ---- Image protection and no pinch zoom ----
 document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.gal')) e.preventDefault(); });
 document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
