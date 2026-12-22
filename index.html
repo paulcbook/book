@@ -17,7 +17,7 @@ h1{font:700 1.6rem/1.15 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;ma
 ::placeholder{font-size:.85em}
 #app h1{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;white-space:nowrap;overflow-wrap:normal;font-size:min(24px,calc((100vw - 40px)/23))}
 .sub{font-size:min(1rem,calc((100vw - 40px)/26));white-space:nowrap;margin:0 0 10px}
-.sum{background:#fff;border:1px solid var(--line);border-radius:0;padding:14px 16px;margin-bottom:24px}
+.sum{background:#000;color:#fff;border:1px solid #000;border-radius:0;padding:14px 16px;margin-bottom:24px}
 .sum div{display:flex;justify-content:space-between;padding:2px 0}
 .sum .t{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:700}
 .sum small{display:block;color:var(--mute);margin-top:6px}
@@ -56,6 +56,12 @@ a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border
 .note{color:var(--mute);font-size:.9rem}
 /* Gallery */
 .gal{margin-bottom:24px}
+.sum small,.sum .done span:first-child{color:#bdbdbd}
+.sum .soldwrap{display:block;padding:0 0 12px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.sum .sold{display:block;padding:0}
+.sold{position:relative;height:34px;margin:0;background:#2b2b2b;border:1px solid #6e6e6e;overflow:hidden}
+.sold i{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff}
+.sold span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;mix-blend-mode:difference;font-weight:700;letter-spacing:.02em}
 .gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:0;background:#e6e6e6;border:1px solid var(--line)}
 .gal img{pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{touch-action:pan-x pan-y}
@@ -90,6 +96,9 @@ html,body{touch-action:pan-x pan-y}
 </section>
 
 <div class="sum" id="sum" aria-live="polite">
+  <div class="soldwrap">
+  <div class="sold" id="sold" role="img"><i id="soldfill"></i><span id="soldtxt"></span></div>
+</div>
   <div id="r1"><span id="lb"></span><span id="vb"></span></div>
   <div id="r2"><span>Shipping</span><span id="vs"></span></div>
   <div class="t" id="r3"><span>Total</span><span id="vt"></span></div>
@@ -168,6 +177,7 @@ html,body{touch-action:pan-x pan-y}
 // ---- Edit these values (prices are in EUR) ----
 const CONFIG = {
   bookEUR: 35, shipEUR: 22,
+  soldBooks: 142, totalBooks: 450, // update soldBooks by hand as books sell
   btcAddress: 'YOUR_BITCOIN_ADDRESS',
   sheetUrl: 'https://script.google.com/macros/s/AKfycbwyxbJas8jDbcR2_1KxaFPVjb2B_vCOuSGgTuYPxUNAoWTIs34LwqW5b4fmzbiiyW1roA/exec',
   // Bank details for EU bank transfers, scrambled so they are not readable in the page source.
@@ -208,6 +218,13 @@ const F = [...document.querySelectorAll('#f .s')];
 let userTx = '';
 let cur = 0, qty = 1, rates = null, committed = '', orderId, createdAt, sats, timer, busy = false, firstRender = true;
 
+// ---- Sold bar ----
+(function sold() {
+  const n = CONFIG.soldBooks, t = CONFIG.totalBooks;
+  $('soldtxt').textContent = n + ' sold - ' + (t - n) + ' of ' + t + ' copies left';
+  $('soldfill').style.width = Math.min(100, n / t * 100) + '%';
+  $('sold').setAttribute('aria-label', n + ' sold, ' + (t - n) + ' of ' + t + ' copies left');
+})();
 // ---- Image protection and no pinch zoom ----
 document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.gal')) e.preventDefault(); });
 document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
