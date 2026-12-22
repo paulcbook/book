@@ -416,9 +416,9 @@ $('street').addEventListener('input', () => {
 document.addEventListener('click', e => { if (!e.target.closest('.sw')) $('sug').hidden = true; });
 
 const fullName = () => ($('gn').value.trim() + ' ' + $('fnm').value.trim()).trim();
-// Order ID: PaulC-<first 2 letters of given name>-<first 2 letters of family name>-<country code>-27
-const two = t => ((t.match(/\p{L}/gu) || []).slice(0, 2).join('').toUpperCase() + 'XX').slice(0, 2);
-const makeOrderId = () => 'PaulC-' + two($('gn').value) + '-' + two($('fnm').value) + '-' + $('country').value + '-27';
+// Order ID: PaulC- + first 2 letters of given name + first 2 letters of family name + country code + 27, e.g. PaulC-Revonl27
+const two = t => ((t.match(/\p{L}/gu) || []).slice(0, 2).join('').toLowerCase() + 'xx').slice(0, 2);
+const makeOrderId = () => { const w = two($('gn').value) + two($('fnm').value) + $('country').value.toLowerCase(); return 'PaulC-' + w.charAt(0).toUpperCase() + w.slice(1) + '27'; };
 const data = () => ({
   name: fullName(), givenName: $('gn').value.trim(), familyName: $('fnm').value.trim(), countryCode: $('country').value, country: info()[1],
   street: $('street').value.trim(), number: $('num').value.trim(), zip: $('zip').value.trim(),
