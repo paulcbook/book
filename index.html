@@ -64,7 +64,8 @@ a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border
 .gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:0;background:#e6e6e6;border:1px solid var(--line)}
 .gal img{pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{touch-action:pan-x pan-y}
-.gal #gmore{display:block;width:100%;margin-top:10px}
+.gal #gmore,#home{display:block;width:100%;margin-top:10px}
+#home{margin-top:20px}
 .gal #gall{display:grid;gap:10px;margin-top:10px}
 .gal .gtext{font-size:smaller;margin:10px 0 0}
 .gal .gspec{font-size:smaller;margin:10px 0 0;padding-left:1.6em;list-style:disc}
@@ -171,6 +172,7 @@ html,body{touch-action:pan-x pan-y}
   <h1>Thank you for buying TRUNC ORGANISM FILLING SPACE</h1>
   <p><span id="t1">Your payment is confirmed. A confirmation email is on its way to </span><b id="te"></b>.</p>
   <p class="note">Order <span id="to"></span>. Your book is printed and shipped from South Korea.</p>
+  <button type="button" id="home">Back to the start page</button>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -255,6 +257,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
 document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+$('home').onclick = () => location.reload();
 // ---- Gallery logic ----
 (function gallery() {
   if (!GALLERY.length) return;
