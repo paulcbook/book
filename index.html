@@ -116,7 +116,9 @@ html,body{touch-action:pan-x pan-y}
     <div class="pair2"><input id="zip" required maxlength="12" placeholder="Postal code" aria-label="Postal code" autocomplete="postal-code"><input id="city" required maxlength="80" placeholder="City" aria-label="City" autocomplete="address-level2"></div>
     <input id="region" maxlength="60" style="margin-top:10px" aria-label="State or region" hidden>
   </fieldset>
-  <fieldset class="s"><label for="name">Full name</label><input id="name" required maxlength="100" autocomplete="name"></fieldset>
+  <fieldset class="s"><label for="gn">Name</label>
+    <div class="pair2" style="grid-template-columns:1fr 1fr"><input id="gn" required maxlength="50" placeholder="Given name" aria-label="Given name" autocomplete="given-name"><input id="fnm" required maxlength="50" placeholder="Family name" aria-label="Family name" autocomplete="family-name"></div>
+  </fieldset>
   <fieldset class="s"><label for="phone">Phone number</label>
     <div class="ph"><span id="dial">+</span><input id="phone" type="tel" required pattern="[0-9 ]{6,14}" maxlength="14" inputmode="numeric" placeholder="Without the country code" autocomplete="off"></div>
   </fieldset>
@@ -193,7 +195,7 @@ const CONFIG = {
   krwPerEUR: 1700,   // only used if the live rate cannot be loaded (check and update this number)
   soldBooks: 142, totalBooks: 450, // soldBooks = books sold before the sheet; the page adds the books counted in the Google Sheet
   btcAddress: 'YOUR_BITCOIN_ADDRESS',
-  sheetUrl: 'https://script.google.com/macros/s/AKfycbwunFU4z6pF22LKPb9jhNPuXcWG3-3I3bAHgfrmBrMWDcXMek5OV5mo69v9aLhw6sN4kA/exec',
+  sheetUrl: 'https://script.google.com/macros/s/AKfycbxjPWvZmJzFun7uIsF1y8Q8SyPy20uxhfgyLohRZLVmFmxYdEfc4Ua6f1XZhRxkPMt2Ag/exec',
   // Bank details for EU bank transfers, scrambled so they are not readable in the page source.
   // THIS IS A DUMMY. Make your own code with epc-setup.html and paste it between the quotes.
   bankEnc: '==QfiADMwADMwADMwAjQH5USwADTOJiOikmIsISZtFmTgkXbtVHRiojIuJye'
@@ -333,7 +335,7 @@ function render() {
     const a = NUMBER_FIRST.includes($('country').value) ? no + ' ' + st : st + ' ' + no;
     v.push(['Address', [a, $('zip').value.trim() + ' ' + $('city').value.trim(), $('region').value.trim()].filter(x => x.trim()).join(', ')]);
   }
-  if (cur > 2) v.push(['Name', $('name').value.trim()]);
+  if (cur > 2) v.push(['Name', fullName()]);
   if (cur > 3) v.push(['Phone', $('dial').textContent + ' ' + $('phone').value.trim()]);
   if (cur > 4) v.push(['Email', $('el').value.trim() + '@' + $('ed').value.trim()]);
   d.hidden = !v.length; d.innerHTML = '';
@@ -413,8 +415,12 @@ $('street').addEventListener('input', () => {
 });
 document.addEventListener('click', e => { if (!e.target.closest('.sw')) $('sug').hidden = true; });
 
+const fullName = () => ($('gn').value.trim() + ' ' + $('fnm').value.trim()).trim();
+// Order ID: PaulC-<first 2 letters of given name>-<first 2 letters of family name>-<country code>-27
+const two = t => ((t.match(/\p{L}/gu) || []).slice(0, 2).join('').toUpperCase() + 'XX').slice(0, 2);
+const makeOrderId = () => 'PaulC-' + two($('gn').value) + '-' + two($('fnm').value) + '-' + $('country').value + '-27';
 const data = () => ({
-  name: $('name').value.trim(), countryCode: $('country').value, country: info()[1],
+  name: fullName(), givenName: $('gn').value.trim(), familyName: $('fnm').value.trim(), countryCode: $('country').value, country: info()[1],
   street: $('street').value.trim(), number: $('num').value.trim(), zip: $('zip').value.trim(),
   city: $('city').value.trim(), region: $('region').value.trim(),
   phone: '+' + info()[2] + ' ' + $('phone').value.trim(), email: $('el').value.trim() + '@' + $('ed').value.trim()
@@ -427,7 +433,7 @@ async function startPay() {
   try { await loadRates(); } catch (e) { $('status').textContent = 'Could not get the Bitcoin price. Press BACK and try again.'; return; }
   const eur = qty * CONFIG.bookEUR + shipEUR($('country').value, qty);
   sats = Math.ceil(eur / rates.EUR * 1e8) + Math.floor(1 + Math.random() * 300);
-  orderId = 'P' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+  orderId = makeOrderId();
   createdAt = Date.now();
   const btc = (sats / 1e8).toFixed(8), p = prices();
   $('btc').textContent = btc; $('addr').textContent = CONFIG.btcAddress;
@@ -449,7 +455,7 @@ function stopPay() {
 function startSepa() {
   $('btcpay').hidden = true; $('sepapay').hidden = false;
   const total = qty * CONFIG.bookEUR + shipEUR($('country').value, qty);
-  orderId = 'P' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+  orderId = makeOrderId();
   createdAt = Date.now();
   const bank = unscramble(CONFIG.bankEnc), ref = 'Order ' + orderId;
   sepa = { bank, total, ref };
