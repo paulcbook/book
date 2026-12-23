@@ -178,7 +178,7 @@ const CONFIG = {
   // Payment options. An option is only shown when it is filled in.
   wisetag: 'YOUR_WISETAG',                 // your Wisetag, e.g. 'remkov' (no @)
   cardUrl: 'YOUR_CARD_PAYMENT_LINK',       // Mastercard / Visa checkout link. May contain {amount} {currency} {order}
-  sheetUrl: 'https://script.google.com/macros/s/AKfycbxgIz_LjniAXM80LdiWSHXYPcPTSYEKKmzOeXHKnKi6waJQYwLtGLmAb5UfwGsiPR1KiQ/exec'
+  sheetUrl: 'https://script.google.com/macros/s/AKfycbw5PraGMe-DDX25MnC-AwizGmHrQO4p_SzumD6Hkwp9S-72pdvxJVupgDGLrKs6CaT5-g/exec'
 };
 // Region 3 price list (Europe), same steps of 0.5 kg. Korea Post confirms these countries are Region 3: AT BE CH CZ DK FI HU NO PL PT RO SE.
 // The others in the list below are assumed to be Region 3 too (not confirmed yet): check them with the Korea Post price calculator.
@@ -410,13 +410,23 @@ const data = () => ({
 
 // ---- Payment options ----
 const set = v => v && !/^YOUR_/.test(v);
+// TEST MODE: open the page with ?test at the end of the address. Every payment option shows, with dummy details.
+// The order is still saved in the sheet and the email is still sent, but the order is marked TEST and not counted as sold.
+const TEST = new URLSearchParams(location.search).has('test');
+const TEST_CARD = 'https://example.com/pay?amount={amount}&currency={currency}&order={order}';
+if (TEST) {
+  const bar = document.createElement('div');
+  bar.textContent = 'TEST MODE: dummy payment details. Orders are marked TEST.';
+  bar.style.cssText = 'background:#000;color:#fff;font-weight:700;text-align:center;padding:8px;margin:0 0 12px';
+  $('app').prepend(bar);
+}
 let OPTS = [], M = null;
 function buildOpts() {
   const code = $('country').value;
   OPTS = [];
-  if (set(CONFIG.cardUrl)) OPTS.push({ id: 'card', label: 'Pay with Mastercard / Visa' });
+  if (set(CONFIG.cardUrl) || TEST) OPTS.push({ id: 'card', label: 'Pay with Mastercard / Visa' });
   if (EU.includes(code) || IBAN_EXTRA.includes(code)) OPTS.push({ id: 'iban', label: 'Pay by IBAN bank transfer' });
-  if (set(CONFIG.wisetag)) OPTS.push({ id: 'wise', label: 'Pay with Wise (sign up with my Wisetag, low cost and direct)' });
+  if (set(CONFIG.wisetag) || TEST) OPTS.push({ id: 'wise', label: 'Pay with Wise (sign up with my Wisetag, low cost and direct)' });
   const box = $('opts'); box.innerHTML = '';
   if (!OPTS.length) { box.innerHTML = '<p class="note">Payment is not available for this country yet. Please email paulcbook@gmail.com.</p>'; return; }
   OPTS.forEach(o => {
@@ -433,6 +443,7 @@ async function choose(id) {
 
 // The bank details come from the Google Sheet (kept in 5 separate tabs there), never from this page's source.
 async function getBank() {
+  if (TEST) return { n: 'Test Account', i: 'NL20INGB0001234567' };
   const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ action: 'bank', ...data() }) });
   const j = await r.json();
   if (!j || !j.ok) throw new Error((j && j.error) || 'no answer');
@@ -457,7 +468,7 @@ async function startMethod(id) {
       rows: [['Name', bank.n], ['IBAN', bank.i.replace(/(.{4})/g, '$1 ').trim()], ['Amount (EUR)', total.toFixed(2)], ['Reference (please include it)', ref]],
       note: EU.includes(code) ? 'Transfers in the euro area usually arrive within one working day, often within seconds. We email you as soon as yours arrives.' : 'This is an international transfer in euro. It can take a few working days to arrive, and your bank may charge a fee. If your bank asks, choose that you pay all the fees, so the full amount arrives. We email you as soon as it arrives.' };
   } else if (id === 'wise') {
-    const tag = CONFIG.wisetag.replace(/^@/, '');
+    const tag = (set(CONFIG.wisetag) ? CONFIG.wisetag : 'testtag').replace(/^@/, '');
     const url = 'https://wise.com/pay/me/' + encodeURIComponent(tag) + '?amount=' + p.total + '&currency=' + p.cu + '&description=' + encodeURIComponent(orderId);
     M = { method: 'wise', title: 'Pay with Wise', cu: p.cu, total: p.total, qrText: url,
       qrNote: 'Scan this QR code with your phone camera. It opens Wise with the amount filled in. No Wise account yet? You can sign up there and pay.',
@@ -465,7 +476,7 @@ async function startMethod(id) {
       link: { url, label: 'Open Wise payment page' },
       note: 'Paying with Wise is low in cost and goes straight to us. Sign up with a Wise account, then send the amount to the Wisetag above.' };
   } else {
-    const url = CONFIG.cardUrl.replace('{amount}', p.total).replace('{currency}', p.cu).replace('{order}', encodeURIComponent(orderId));
+    const url = (set(CONFIG.cardUrl) ? CONFIG.cardUrl : TEST_CARD).replace('{amount}', p.total).replace('{currency}', p.cu).replace('{order}', encodeURIComponent(orderId));
     M = { method: 'card', title: 'Pay with Mastercard / Visa', cu: p.cu, total: p.total, qrText: url,
       qrNote: 'Scan this QR code with your phone camera to open the card payment page.',
       rows: [['Amount (' + p.cu + ')', String(p.total)], ['Order ID (please include it)', orderId]],
@@ -507,7 +518,7 @@ $('paid').onclick = async () => {
   const b = $('paid'); b.disabled = true; b.textContent = 'Sending…'; $('sepaerr').textContent = '';
   try {
     // The order is saved to the sheet now. Only continue if the sheet really answered.
-    const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...data(), orderId, createdAt, sats: 0, qty, currency: M.cu, shownTotal: M.total, txid: '', method: M.method, status: 'paid-claimed' }) });
+    const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...data(), orderId, createdAt, sats: 0, qty, currency: M.cu, shownTotal: M.total, txid: '', method: M.method, test: TEST, status: 'paid-claimed' }) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     if (j && j.ok === false) throw new Error(j.error || 'not saved');
