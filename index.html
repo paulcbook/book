@@ -54,6 +54,14 @@ button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
 details{margin:14px 0}summary{cursor:pointer;font-weight:600}
 a.btn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:0;padding:12px;font-weight:700;text-decoration:none;margin:10px 0}
 .note{color:var(--mute);font-size:.9rem}
+/* Payment buttons */
+.pbtn,.banner{display:flex;align-items:center;justify-content:center;gap:.45em;width:100%;min-height:3.7rem;margin:0;padding:10px;font:700 1.05rem/1.3 Helvetica,Arial,sans-serif;text-align:center;text-decoration:none;border:0}
+.banner{background:#1d3008;color:#fff;margin:14px 0 10px}
+.pbtn{background:#000;color:#fff}
+.pbtn.wise{background:#aee87e;color:#1d3008;flex-wrap:wrap}
+.pbtn.wise b{font:italic 900 1.45em/1 "Arial Black",Helvetica,Arial,sans-serif;letter-spacing:-.04em}
+.wrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.center{text-align:center}
 /* Gallery */
 .gal{margin-bottom:24px}
 .sum .soldwrap{display:block;padding:0 0 12px;margin:0 0 10px;border-bottom:1px solid var(--line)}
@@ -135,11 +143,20 @@ html,body{touch-action:pan-x pan-y}
 <section id="pay" hidden>
   <h2 id="mtitle" style="font:700 1.2rem 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace"></h2>
   <div class="box" style="border:2px solid #000;text-align:center;padding:14px"><b style="color:#000">Your order ID</b><span id="oid" style="display:block;font-size:1.6rem;font-weight:700;letter-spacing:.05em;margin:4px 0"></span><span class="note">Put this in the description / reference of your payment, so we know it is yours.</span></div>
-  <div id="how" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0">
-    <button type="button" id="hqr">Use QR code</button>
-    <button type="button" id="hinfo">Payment info</button>
+  <div id="wisebox">
+    <div class="banner">Use the WISE Same-Currency Transfer, and pay a Fee of 0%</div>
+    <div class="wrow">
+      <a class="pbtn wise" href="https://wise.com" target="_blank" rel="noopener">Sign up to <b>WISE</b> Free</a>
+      <button type="button" class="pbtn wise" id="wtagbtn" aria-expanded="false" aria-controls="wiseview">pay using <b>WISE</b> tag</button>
+    </div>
+    <div id="wiseview" class="center" hidden>
+      <p class="note">Scan this with your phone, or press the button below. Enter the amount and your order ID shown here.</p>
+      <div id="wqr" style="display:inline-block;padding:10px;background:#fff;border:1px solid var(--line)"></div>
+      <div id="winfo" style="text-align:left"></div>
+    </div>
   </div>
-  <div id="qrview" hidden><p class="note" id="qrnote"></p><div id="mqr" style="display:inline-block;padding:10px;background:#fff;border:1px solid var(--line);margin:8px 0"></div></div>
+  <button type="button" class="pbtn" id="hqr" aria-expanded="false" aria-controls="qrview">Use IBAN QR Code</button>
+  <div id="qrview" class="center" hidden><p class="note" id="qrnote"></p><div id="mqr" style="display:inline-block;padding:10px;background:#fff;border:1px solid var(--line);margin:8px 0"></div></div>
   <div id="infoview" hidden></div>
   <button type="button" id="paid" style="display:block;width:100%;margin-top:14px">I have paid</button>
   <p class="note" id="sepaerr" style="font-weight:700;color:#000"></p>
@@ -176,7 +193,7 @@ const CONFIG = {
   krwPerEUR: 1700,   // only used if the live rate cannot be loaded (check and update this number)
   soldBooks: 142, totalBooks: 450, // soldBooks = books sold before the sheet; the page adds the books counted in the Google Sheet
   // Payment options. An option is only shown when it is filled in.
-  wisetag: 'YOUR_WISETAG',                 // your Wisetag, e.g. 'remkov' (no @)
+  wisetag: 'leoaga738',                    // your Wisetag (no @)
   cardUrl: 'YOUR_CARD_PAYMENT_LINK',       // Mastercard / Visa checkout link. May contain {amount} {currency} {order}
   // TESTING: true = the IBAN option shows the dummy bank details below. SET THIS TO false BEFORE YOU GO LIVE (then the real details come from the sheet tabs x1 to x5).
   useDummyBank: true,
@@ -419,7 +436,7 @@ const TEST = new URLSearchParams(location.search).has('test');
 const TEST_CARD = 'https://example.com/pay?amount={amount}&currency={currency}&order={order}';
 if (TEST) {
   const bar = document.createElement('div');
-  bar.textContent = 'TEST MODE: dummy payment details. Orders are marked TEST.';
+  bar.textContent = 'TEST MODE: orders are marked TEST. The Wise link is real, do not pay.';
   bar.style.cssText = 'background:#000;color:#fff;font-weight:700;text-align:center;padding:8px;margin:0 0 12px';
   $('app').prepend(bar);
 }
@@ -429,7 +446,8 @@ function buildOpts() {
   OPTS = [];
   if (set(CONFIG.cardUrl) || TEST) OPTS.push({ id: 'card', label: 'Pay with Mastercard / Visa' });
   if (EU.includes(code) || IBAN_EXTRA.includes(code)) OPTS.push({ id: 'iban', label: 'Pay by IBAN bank transfer' });
-  if (set(CONFIG.wisetag) || TEST) OPTS.push({ id: 'wise', label: 'Pay with Wise (sign up with my Wisetag, low cost and direct)' });
+  // IBAN countries find the Wise buttons on the IBAN page; other countries get their own Wise option.
+  if (set(CONFIG.wisetag) && !OPTS.some(o => o.id === 'iban')) OPTS.push({ id: 'wise', label: 'Pay with Wise' });
   const box = $('opts'); box.innerHTML = '';
   if (!OPTS.length) { box.innerHTML = '<p class="note">Payment is not available for this country yet. Please email paulcbook@gmail.com.</p>'; return; }
   OPTS.forEach(o => {
@@ -459,25 +477,19 @@ async function startMethod(id) {
   createdAt = Date.now();
   M = null;
   $('mtitle').textContent = 'Loading…'; $('oid').textContent = orderId; $('paynote').textContent = ''; $('sepaerr').textContent = '';
-  $('qrview').hidden = true; $('infoview').hidden = true;
+  resetPanels();
   if (id === 'iban') {
     let bank;
     try { bank = await getBank(); }
-    catch (e) { $('mtitle').textContent = 'Pay by IBAN bank transfer'; $('sepaerr').textContent = 'We could not load the bank details (' + e.message + '). Press BACK and try again, or email paulcbook@gmail.com with order ID ' + orderId + '.'; return; }
+    catch (e) { $('mtitle').textContent = 'Pay by IBAN bank transfer'; $('sepaerr').textContent = 'We could not load the bank details (' + e.message + '). Press BACK and try again, or email paulcbook@gmail.com with order ID ' + orderId + '.'; M = { method: 'wise', cu: 'EUR', total: qty * CONFIG.bookEUR + shipEUR(code, qty) }; setupWise(); return; }
     const total = qty * CONFIG.bookEUR + shipEUR(code, qty), ref = 'Order ' + orderId;
     M = { method: 'sepa', title: 'Pay by IBAN bank transfer', cu: 'EUR', total,
       qrText: ['BCD', '002', '1', 'SCT', '', bank.n, bank.i, 'EUR' + total.toFixed(2), '', '', ref, ''].join('\n'),
-      qrNote: EU.includes(code) ? 'Scan this QR code with your banking app. The amount and your order ID are already filled in.' : 'Scan this QR code with a banking app that supports SEPA QR codes. If your app cannot scan it, press "Payment info" and type the details in.',
+      qrNote: EU.includes(code) ? 'Scan this QR code with your banking app. The amount and your order ID are already filled in.' : 'Scan this QR code with a banking app that supports SEPA QR codes. If your app cannot scan it, type in the details shown below.',
       rows: [['Name', bank.n], ['IBAN', bank.i.replace(/(.{4})/g, '$1 ').trim()], ['Amount (EUR)', total.toFixed(2)], ['Reference (please include it)', ref]],
       note: (TEST || CONFIG.useDummyBank ? 'DUMMY BANK DETAILS FOR TESTING. DO NOT PAY. ' : '') + (EU.includes(code) ? 'Transfers in the euro area usually arrive within one working day, often within seconds. We email you as soon as yours arrives.' : 'This is an international transfer in euro. It can take a few working days to arrive, and your bank may charge a fee. If your bank asks, choose that you pay all the fees, so the full amount arrives. We email you as soon as it arrives.') };
   } else if (id === 'wise') {
-    const tag = (set(CONFIG.wisetag) ? CONFIG.wisetag : 'testtag').replace(/^@/, '');
-    const url = 'https://wise.com/pay/me/' + encodeURIComponent(tag) + '?amount=' + p.total + '&currency=' + p.cu + '&description=' + encodeURIComponent(orderId);
-    M = { method: 'wise', title: 'Pay with Wise', cu: p.cu, total: p.total, qrText: url,
-      qrNote: 'Scan this QR code with your phone camera. It opens Wise with the amount filled in. No Wise account yet? You can sign up there and pay.',
-      rows: [['Wisetag', '@' + tag], ['Amount (' + p.cu + ')', String(p.total)], ['Message (please include it)', orderId]],
-      link: { url, label: 'Open Wise payment page' },
-      note: 'Paying with Wise is low in cost and goes straight to us. Sign up with a Wise account, then send the amount to the Wisetag above.' };
+    M = { method: 'wise', title: 'Pay with Wise', cu: p.cu, total: p.total, qrText: '', qrNote: '', rows: [], note: 'Come back here and press "I have paid" after sending your payment.' };
   } else {
     const url = (set(CONFIG.cardUrl) ? CONFIG.cardUrl : TEST_CARD).replace('{amount}', p.total).replace('{currency}', p.cu).replace('{order}', encodeURIComponent(orderId));
     M = { method: 'card', title: 'Pay with Mastercard / Visa', cu: p.cu, total: p.total, qrText: url,
@@ -490,30 +502,63 @@ async function startMethod(id) {
   $('oid').textContent = orderId;
   $('qrnote').textContent = M.qrNote;
   $('paynote').textContent = M.note;
-  $('qrview').hidden = true; $('infoview').hidden = true; $('mqr').innerHTML = '';
-  const iv = $('infoview'); iv.innerHTML = '';
-  M.rows.forEach(([k, v]) => {
+  fillRows($('infoview'), M.rows);
+  if (M.link) { const a = document.createElement('a'); a.className = 'btn'; a.href = M.link.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = M.link.label; $('infoview').appendChild(a); }
+  $('hqr').hidden = id === 'wise';
+  $('hqr').textContent = id === 'card' ? 'Use card QR code' : 'Use IBAN QR Code';
+  if (id !== 'card') setupWise();
+  if (id === 'wise') toggle('wise');
+}
+function fillRows(box, rows) {
+  box.innerHTML = '';
+  rows.forEach(([k, v]) => {
     const d = document.createElement('div'); d.className = 'box';
     const b = document.createElement('b'); b.textContent = k;
     const sp = document.createElement('span'); sp.textContent = v;
     const c = document.createElement('button'); c.type = 'button'; c.className = 'alt'; c.textContent = 'Copy';
     c.onclick = async () => { try { await navigator.clipboard.writeText(v); c.textContent = 'Copied'; } catch (e) { c.textContent = 'Select and copy'; } setTimeout(() => c.textContent = 'Copy', 2000); };
-    d.append(b, sp, c); iv.appendChild(d);
+    d.append(b, sp, c); box.appendChild(d);
   });
-  if (M.link) { const a = document.createElement('a'); a.className = 'btn'; a.href = M.link.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = M.link.label; iv.appendChild(a); }
 }
-$('hqr').onclick = () => {
+// Wise buttons: shows the QR and link of your Wisetag, with the amount and order ID to type in.
+const wiseUrl = () => 'https://wise.com/pay/me/' + encodeURIComponent(CONFIG.wisetag);
+function setupWise() {
+  if (!set(CONFIG.wisetag)) return;
+  $('wisebox').hidden = false;
+  fillRows($('winfo'), [['Wisetag', '@' + CONFIG.wisetag], ['Amount (' + M.cu + ')', M.total.toFixed(2)], ['Message (please include it)', orderId]]);
+  const a = document.createElement('a'); a.className = 'btn'; a.href = wiseUrl(); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open Wise payment page';
+  $('winfo').appendChild(a);
+}
+// Opens one panel (and closes the other). "via" remembers which way the buyer chose to pay.
+let via = null;
+function toggle(which) {
   if (!M) return;
-  $('infoview').hidden = true; $('qrview').hidden = false;
-  if (!$('mqr').firstChild) {
-    try { new QRCode($('mqr'), { text: M.qrText, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M }); }
-    catch (e) { $('qrview').hidden = true; $('infoview').hidden = false; }
+  const view = which === 'wise' ? $('wiseview') : $('qrview'), show = view.hidden;
+  closePanels();
+  if (!show) return;
+  via = which;
+  view.hidden = false;
+  (which === 'wise' ? $('wtagbtn') : $('hqr')).setAttribute('aria-expanded', 'true');
+  const box = which === 'wise' ? $('wqr') : $('mqr');
+  if (which === 'qr') $('infoview').hidden = false;
+  if (!box.firstChild) {
+    try { new QRCode(box, { text: which === 'wise' ? wiseUrl() : M.qrText, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M }); }
+    catch (e) { box.hidden = true; }
   }
-};
-$('hinfo').onclick = () => { if (!M) return; $('qrview').hidden = true; $('infoview').hidden = false; };
+}
+function closePanels() {
+  ['wiseview', 'qrview', 'infoview'].forEach(id => $(id).hidden = true);
+  ['wtagbtn', 'hqr'].forEach(id => $(id).setAttribute('aria-expanded', 'false'));
+}
+function resetPanels() {
+  closePanels(); via = null;
+  $('wisebox').hidden = true; $('hqr').hidden = true;
+  ['mqr', 'wqr', 'infoview', 'winfo'].forEach(id => $(id).innerHTML = '');
+}
+$('hqr').onclick = () => toggle('qr');
+$('wtagbtn').onclick = () => toggle('wise');
 function stopPay() {
-  M = null; $('mqr').innerHTML = ''; $('infoview').innerHTML = '';
-  $('qrview').hidden = true; $('infoview').hidden = true;
+  M = null; resetPanels();
   $('paid').disabled = false; $('paid').textContent = 'I have paid'; $('sepaerr').textContent = '';
 }
 $('paid').onclick = async () => {
@@ -521,7 +566,7 @@ $('paid').onclick = async () => {
   const b = $('paid'); b.disabled = true; b.textContent = 'Sending…'; $('sepaerr').textContent = '';
   try {
     // The order is saved to the sheet now. Only continue if the sheet really answered.
-    const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...data(), orderId, createdAt, sats: 0, qty, currency: M.cu, shownTotal: M.total, txid: '', method: M.method, test: TEST, status: 'paid-claimed' }) });
+    const r = await fetch(CONFIG.sheetUrl, { method: 'POST', body: JSON.stringify({ ...data(), orderId, createdAt, sats: 0, qty, currency: M.cu, shownTotal: M.total, txid: '', method: via === 'wise' ? 'wise' : M.method, test: TEST, status: 'paid-claimed' }) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     if (j && j.ok === false) throw new Error(j.error || 'not saved');
