@@ -198,6 +198,7 @@ const CONFIG = {
   // TESTING: true = the IBAN option shows the dummy bank details below. SET THIS TO false BEFORE YOU GO LIVE (then the real details come from the sheet tabs x1 to x5).
   useDummyBank: true,
   dummyBank: { n: 'Test Account', i: 'NL20INGB0001234567' },
+  inventoryUrl: 'https://script.google.com/macros/s/AKfycby2cXDISHYgh1dHa3r9FI-_GuqmCoAWUo8vN0ioOc83BviPg4C9GS3D_6sTOIH3N_-1Lw/exec',   // web app link of the Shared Inventory sheet (step 2). Until it is filled in, the page counts only its own sheet.
   sheetUrl: 'https://script.google.com/macros/s/AKfycbw5PraGMe-DDX25MnC-AwizGmHrQO4p_SzumD6Hkwp9S-72pdvxJVupgDGLrKs6CaT5-g/exec'
 };
 // Region 3 price list (Europe), same steps of 0.5 kg. Korea Post confirms these countries are Region 3: AT BE CH CZ DK FI HU NO PL PT RO SE.
@@ -248,7 +249,9 @@ function showSold(n) {
 }
 showSold(CONFIG.soldBooks);
 // The Google Sheet counts the orders; add them to the starting number.
-fetch(CONFIG.sheetUrl).then(r => r.json()).then(j => { if (j && typeof j.sold === 'number') showSold(CONFIG.soldBooks + j.sold); }).catch(() => {});
+// If inventoryUrl is filled in, the Shared Inventory sheet gives the total sold (both websites, start number included).
+if (/^https:/.test(CONFIG.inventoryUrl)) fetch(CONFIG.inventoryUrl).then(r => r.json()).then(j => { if (j && typeof j.sold === 'number') showSold(j.sold); }).catch(() => {});
+else fetch(CONFIG.sheetUrl).then(r => r.json()).then(j => { if (j && typeof j.sold === 'number') showSold(CONFIG.soldBooks + j.sold); }).catch(() => {});
 // ---- Image protection and no pinch zoom ----
 document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.gal')) e.preventDefault(); });
 document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
